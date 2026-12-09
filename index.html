@@ -10,19 +10,18 @@
     <style>
         :root {
             --gold: #ffd700;
-            --gold-bright: #ffea75;
-            --gold-dark: #d49b00;
-            --bg-main: #0e0e10;
-            --bg-sec: #161619;
-            --bg-card: #1f1f24;
-            --border-subtle: rgba(255, 215, 0, 0.16);
+            --gold-hot: #ff9d00;
+            --fire: #ff4500;
+            --bg-dark: #09090b;
+            --bg-panel: #131317;
+            --bg-card: #1b1b21;
         }
 
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
-            font-family: 'Segoe UI', 'Arial', sans-serif;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
         }
 
         html {
@@ -30,73 +29,118 @@
         }
 
         body {
+            background-color: var(--bg-dark);
+            color: #f4f4f5;
             line-height: 1.6;
-            color: #e4e4e7;
-            background-color: var(--bg-main);
             overflow-x: hidden;
         }
 
-        /* Полоса прогресса скролла */
+        /* =========================================================
+           1. ТЕПЛОВАЯ ПУШКА С ЖИВЫМ ПЛАМЕНЕМ ПРИ СКРОЛЛЕ (СПРАВА)
+           ========================================================= */
+        .heatgun-rail {
+            position: fixed;
+            top: 90px;
+            right: 18px;
+            bottom: 95px;
+            width: 74px;
+            z-index: 990;
+            pointer-events: none;
+        }
+
+        /* Металлическая направляющая рельса */
+        .heatgun-rail::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            right: 26px;
+            width: 3px;
+            background: linear-gradient(180deg, rgba(255,215,0,0.15), rgba(255,140,0,0.6), rgba(255,215,0,0.15));
+            border-radius: 3px;
+        }
+
+        .heatgun-rig {
+            position: absolute;
+            top: 0%;
+            right: 0;
+            width: 74px;
+            height: 140px;
+            transform: translateY(-20%);
+            transition: top 0.08s linear;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* Корпус монтажной тепловой пушки (SVG) */
+        .heatgun-body {
+            width: 64px;
+            height: 64px;
+            filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.85)) drop-shadow(0 0 12px rgba(255, 165, 0, 0.45));
+            z-index: 2;
+        }
+
+        /* Canvas живого огня из сопла пушки */
+        #flameCanvas {
+            width: 74px;
+            height: 110px;
+            margin-top: -14px;
+            z-index: 1;
+            filter: blur(0.4px) contrast(1.2);
+        }
+
+        .heatgun-temp-tag {
+            position: absolute;
+            right: 68px;
+            top: 18px;
+            background: rgba(19, 19, 23, 0.9);
+            border: 1px solid rgba(255, 165, 0, 0.6);
+            color: var(--gold);
+            font-size: 0.72rem;
+            font-weight: 800;
+            padding: 3px 8px;
+            border-radius: 6px;
+            white-space: nowrap;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.6);
+            letter-spacing: 0.4px;
+        }
+
+        /* =========================================================
+           2. ПРОГРЕСС-БАР И НАВИГАЦИЯ
+           ========================================================= */
         .scroll-progress {
             position: fixed;
             top: 0;
             left: 0;
-            height: 3px;
-            background: linear-gradient(90deg, var(--gold-dark), var(--gold), #fff8c9);
+            height: 4px;
             width: 0%;
+            background: linear-gradient(90deg, #ff4500, #ffae00, #ffd700, #fff);
             z-index: 1005;
-            box-shadow: 0 0 10px rgba(255, 215, 0, 0.7);
+            box-shadow: 0 0 14px rgba(255, 174, 0, 0.9);
         }
 
-        /* Динамическое золотое свечение за курсором */
-        .cursor-glow {
-            position: fixed;
-            width: 420px;
-            height: 420px;
-            border-radius: 50%;
-            background: radial-gradient(circle, rgba(255, 215, 0, 0.07) 0%, rgba(255, 215, 0, 0) 70%);
-            pointer-events: none;
-            transform: translate(-50%, -50%);
-            z-index: 1;
-            transition: opacity 0.3s;
-        }
-
-        /* Анимация появления блоков */
-        .reveal {
-            opacity: 0;
-            transform: translateY(35px) scale(0.98);
-            transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1),
-                        transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
-        }
-
-        .reveal.active {
-            opacity: 1;
-            transform: translateY(0) scale(1);
-        }
-
-        /* Навигация */
         .navbar-wrapper {
             position: fixed;
             top: 0;
             left: 0;
             width: 100%;
             z-index: 1000;
-            transition: all 0.35s ease;
-            padding: 1.1rem 0;
+            padding: 1rem 0;
+            transition: all 0.3s ease;
         }
 
         .navbar-wrapper.scrolled {
-            background: rgba(14, 14, 16, 0.85);
+            background: rgba(9, 9, 11, 0.88);
             backdrop-filter: blur(14px);
-            -webkit-backdrop-filter: blur(14px);
-            padding: 0.75rem 0;
-            border-bottom: 1px solid var(--border-subtle);
-            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.65);
+            padding: 0.7rem 0;
+            border-bottom: 1px solid rgba(255, 215, 0, 0.22);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.75);
         }
 
         .container {
-            width: 90%;
-            max-width: 1200px;
+            width: 88%;
+            max-width: 1180px;
             margin: 0 auto;
             position: relative;
             z-index: 2;
@@ -110,74 +154,55 @@
 
         .logo {
             font-size: 1.65rem;
-            font-weight: 800;
+            font-weight: 900;
             color: var(--gold);
             text-decoration: none;
-            letter-spacing: 0.6px;
             display: flex;
             align-items: center;
             gap: 10px;
-            text-shadow: 0 0 18px rgba(255, 215, 0, 0.35);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            text-shadow: 0 0 20px rgba(255, 215, 0, 0.4);
         }
 
-        .logo-dot {
-            width: 10px;
-            height: 10px;
+        .logo-flame {
+            width: 12px;
+            height: 12px;
             border-radius: 50%;
-            background: var(--gold);
-            box-shadow: 0 0 12px var(--gold);
-            animation: blinkDot 2s infinite alternate;
+            background: radial-gradient(circle, #fff, var(--gold), var(--fire));
+            box-shadow: 0 0 14px var(--gold-hot);
+            animation: pulseFire 1.2s infinite alternate;
         }
 
-        @keyframes blinkDot {
-            from { opacity: 0.5; transform: scale(0.9); }
-            to { opacity: 1; transform: scale(1.2); }
+        @keyframes pulseFire {
+            from { transform: scale(0.85); opacity: 0.75; }
+            to { transform: scale(1.25); opacity: 1; }
         }
 
         .nav-links {
             display: flex;
             list-style: none;
-            align-items: center;
-        }
-
-        .nav-links li {
-            margin-left: 1.6rem;
+            gap: 1.6rem;
         }
 
         .nav-links a {
-            color: #f4f4f5;
+            color: #e4e4e7;
             text-decoration: none;
-            font-weight: 500;
-            font-size: 0.96rem;
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: color 0.25s;
             position: relative;
-            padding-bottom: 4px;
-            transition: color 0.3s;
-        }
-
-        .nav-links a::after {
-            content: '';
-            position: absolute;
-            bottom: 0;
-            left: 0;
-            width: 0;
-            height: 2px;
-            background: var(--gold);
-            transition: width 0.3s ease;
         }
 
         .nav-links a:hover, .nav-links a.active-link {
             color: var(--gold);
         }
 
-        .nav-links a:hover::after, .nav-links a.active-link::after {
-            width: 100%;
-        }
-
         .burger {
             display: none;
             flex-direction: column;
-            cursor: pointer;
             gap: 5px;
+            cursor: pointer;
             z-index: 1002;
         }
 
@@ -185,32 +210,28 @@
             width: 26px;
             height: 2.5px;
             background: var(--gold);
-            border-radius: 2px;
-            transition: all 0.3s ease;
+            transition: 0.3s;
         }
 
-        .burger.toggle span:nth-child(1) { transform: rotate(45deg) translate(5px, 5px); }
-        .burger.toggle span:nth-child(2) { opacity: 0; }
-        .burger.toggle span:nth-child(3) { transform: rotate(-45deg) translate(6px, -6px); }
-
-        /* Hero секция с живым Canvas */
+        /* =========================================================
+           3. УДАРНЫЙ ПЕРВЫЙ ЭКРАН (HERO) С ИСКРАМИ И ПАРАЛЛАКСОМ
+           ========================================================= */
         header {
             position: relative;
-            min-height: 96vh;
+            min-height: 100vh;
             display: flex;
             align-items: center;
-            background: radial-gradient(circle at 50% 25%, rgba(255, 215, 0, 0.12), transparent 55%),
-                        linear-gradient(rgba(10, 10, 12, 0.76), rgba(14, 14, 16, 0.96)),
+            background: radial-gradient(circle at 50% 20%, rgba(255, 166, 0, 0.16), transparent 55%),
+                        linear-gradient(180deg, rgba(9, 9, 11, 0.72) 0%, rgba(9, 9, 11, 0.98) 100%),
                         url('https://images.unsplash.com/photo-1586023492125-27b2c045efd7?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80');
             background-size: cover;
             background-position: center;
-            color: white;
-            padding: 7.5rem 0 4rem;
+            padding: 7rem 0 4rem;
             text-align: center;
             overflow: hidden;
         }
 
-        #heroParticles {
+        #sparksCanvas {
             position: absolute;
             inset: 0;
             width: 100%;
@@ -219,20 +240,20 @@
             z-index: 1;
         }
 
-        /* Имитация парящей LED-линии потолка сверху */
-        .ceiling-glow-bar {
+        /* Парящий контурный свет сверху экрана */
+        .top-led-strip {
             position: absolute;
             top: 0;
-            left: 10%;
-            right: 10%;
-            height: 2px;
-            background: linear-gradient(90deg, transparent, var(--gold), #fff, var(--gold), transparent);
-            box-shadow: 0 4px 35px 4px rgba(255, 215, 0, 0.45);
+            left: 5%;
+            right: 5%;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, var(--fire), var(--gold), #fff, var(--gold), var(--fire), transparent);
+            box-shadow: 0 5px 45px 6px rgba(255, 190, 0, 0.55);
             z-index: 2;
         }
 
         .hero {
-            max-width: 880px;
+            max-width: 900px;
             margin: 0 auto;
         }
 
@@ -240,45 +261,53 @@
             display: inline-flex;
             align-items: center;
             gap: 8px;
-            background: rgba(255, 215, 0, 0.1);
-            border: 1px solid rgba(255, 215, 0, 0.35);
-            color: var(--gold);
-            padding: 0.45rem 1.1rem;
+            padding: 0.45rem 1.2rem;
             border-radius: 50px;
+            background: rgba(255, 215, 0, 0.1);
+            border: 1px solid rgba(255, 215, 0, 0.4);
+            color: var(--gold);
+            font-weight: 700;
             font-size: 0.9rem;
-            font-weight: 600;
             margin-bottom: 1.5rem;
             backdrop-filter: blur(6px);
         }
 
         .hero h1 {
-            font-size: 2.9rem;
-            line-height: 1.18;
-            margin-bottom: 1.2rem;
-            color: #ffffff;
-            text-shadow: 0 4px 25px rgba(0, 0, 0, 0.7);
+            font-size: clamp(2.1rem, 4.5vw, 3.4rem);
+            font-weight: 900;
+            line-height: 1.15;
+            margin-bottom: 1.3rem;
+            text-transform: uppercase;
+            letter-spacing: -0.5px;
         }
 
-        .hero h1 span {
-            background: linear-gradient(90deg, #ffd700, #fff099, #ffb700);
+        .hero h1 .highlight {
+            display: block;
+            background: linear-gradient(90deg, #ff9d00, #ffd700, #fff4b8, #ffd700);
+            background-size: 200% auto;
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
+            animation: shineText 3.5s linear infinite;
+        }
+
+        @keyframes shineText {
+            to { background-position: 200% center; }
         }
 
         .hero p {
             font-size: 1.15rem;
-            margin-bottom: 2.2rem;
             color: #d4d4d8;
+            max-width: 720px;
+            margin: 0 auto 2.3rem;
         }
 
-        .hero-buttons {
+        .hero-actions {
             display: flex;
             justify-content: center;
-            gap: 1rem;
+            gap: 1.1rem;
             flex-wrap: wrap;
         }
 
-        /* Кнопки */
         .btn {
             position: relative;
             overflow: hidden;
@@ -286,69 +315,57 @@
             align-items: center;
             justify-content: center;
             gap: 8px;
-            background: linear-gradient(135deg, #ffd700, #f5a600);
-            color: #111113;
-            padding: 0.95rem 1.9rem;
-            border-radius: 8px;
+            padding: 1rem 2rem;
+            border-radius: 10px;
+            font-weight: 800;
+            font-size: 1rem;
             text-decoration: none;
-            font-weight: 700;
             border: none;
             cursor: pointer;
-            font-size: 1rem;
-            transition: transform 0.25s ease, box-shadow 0.25s ease;
-            box-shadow: 0 6px 20px rgba(255, 215, 0, 0.3);
+            background: linear-gradient(135deg, #ffd700, #ff9d00);
+            color: #09090b;
+            box-shadow: 0 8px 28px rgba(255, 180, 0, 0.38);
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s;
         }
-
-        .btn::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: -120%;
-            width: 55%;
-            height: 100%;
-            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.65), transparent);
-            transform: skewX(-25deg);
-            transition: left 0.65s ease;
-        }
-
-        .btn:hover::before { left: 160%; }
 
         .btn:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 10px 28px rgba(255, 215, 0, 0.5);
+            transform: translateY(-4px) scale(1.03);
+            box-shadow: 0 14px 36px rgba(255, 190, 0, 0.6);
+        }
+
+        .btn:active {
+            transform: scale(0.97);
         }
 
         .btn-outline {
             background: rgba(255, 255, 255, 0.04);
             color: var(--gold);
-            border: 1.5px solid rgba(255, 215, 0, 0.65);
+            border: 1.5px solid var(--gold);
             box-shadow: none;
             backdrop-filter: blur(6px);
         }
 
         .btn-outline:hover {
-            background: rgba(255, 215, 0, 0.14);
+            background: rgba(255, 215, 0, 0.15);
             color: #fff;
-            box-shadow: 0 6px 20px rgba(255, 215, 0, 0.2);
         }
 
-        /* Счётчики */
         .stats-bar {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
             gap: 1.2rem;
-            margin-top: 3.5rem;
+            margin-top: 3.8rem;
             padding: 1.6rem;
-            background: rgba(24, 24, 28, 0.65);
-            border: 1px solid var(--border-subtle);
-            border-radius: 14px;
-            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            background: rgba(19, 19, 23, 0.72);
+            border: 1px solid rgba(255, 215, 0, 0.2);
+            backdrop-filter: blur(12px);
         }
 
         .stat-item h3 {
-            font-size: 2rem;
+            font-size: 2.1rem;
+            font-weight: 900;
             color: var(--gold);
-            margin-bottom: 0.2rem;
         }
 
         .stat-item p {
@@ -357,88 +374,98 @@
             margin: 0;
         }
 
-        /* Заголовки секций */
+        /* =========================================================
+           4. ОБЩИЕ СЕКЦИИ И 3D-КАРТОЧКИ УСЛУГ
+           ========================================================= */
         section {
+            padding: 5.5rem 0;
             position: relative;
         }
 
         section h2 {
             text-align: center;
-            margin-bottom: 0.7rem;
-            font-size: 2.15rem;
-            color: #ffffff;
+            font-size: 2.2rem;
+            font-weight: 800;
+            margin-bottom: 0.6rem;
         }
 
-        .section-subtitle {
+        .sec-sub {
             text-align: center;
             color: #a1a1aa;
-            max-width: 620px;
-            margin: 0 auto 2.8rem;
-            font-size: 1rem;
+            max-width: 600px;
+            margin: 0 auto 3rem;
         }
 
-        /* Услуги с 3D-наклоном */
+        .reveal {
+            opacity: 0;
+            transform: translateY(40px) scale(0.96);
+            transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+                        transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+
         .services {
-            padding: 5.5rem 0;
-            background: var(--bg-sec);
+            background: var(--bg-panel);
         }
 
         .services-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
             gap: 2rem;
-            perspective: 1000px;
+            perspective: 1100px;
         }
 
         .service-card {
             background: var(--bg-card);
-            border-radius: 14px;
+            border-radius: 16px;
             overflow: hidden;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
-            border: 1px solid #2e2e36;
+            border: 1px solid #2c2c35;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+            transition: transform 0.15s ease-out, border-color 0.3s, box-shadow 0.3s;
             display: flex;
             flex-direction: column;
-            transition: transform 0.18s ease-out, border-color 0.3s ease, box-shadow 0.3s ease;
-            transform-style: preserve-3d;
         }
 
         .service-card:hover {
             border-color: var(--gold);
-            box-shadow: 0 16px 38px rgba(255, 215, 0, 0.16);
+            box-shadow: 0 18px 42px rgba(255, 190, 0, 0.22);
         }
 
-        .service-img-wrap {
-            overflow: hidden;
+        .service-img-box {
             height: 215px;
+            overflow: hidden;
             position: relative;
         }
 
-        .service-tag {
-            position: absolute;
-            top: 12px;
-            right: 12px;
-            background: rgba(14, 14, 16, 0.85);
-            color: var(--gold);
-            border: 1px solid rgba(255, 215, 0, 0.4);
-            padding: 0.25rem 0.75rem;
-            border-radius: 20px;
-            font-size: 0.82rem;
-            font-weight: 700;
-            backdrop-filter: blur(4px);
-        }
-
-        .service-card img {
+        .service-img-box img {
             width: 100%;
             height: 100%;
             object-fit: cover;
-            transition: transform 0.6s ease;
+            transition: transform 0.5s ease;
         }
 
-        .service-card:hover img {
-            transform: scale(1.08);
+        .service-card:hover .service-img-box img {
+            transform: scale(1.09);
         }
 
-        .service-content {
+        .service-badge {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            background: rgba(9, 9, 11, 0.85);
+            color: var(--gold);
+            border: 1px solid rgba(255, 215, 0, 0.45);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 700;
+        }
+
+        .service-body {
             padding: 1.7rem;
             flex-grow: 1;
             display: flex;
@@ -446,123 +473,119 @@
             justify-content: space-between;
         }
 
-        .service-content h3 {
-            margin-bottom: 0.6rem;
+        .service-body h3 {
             color: var(--gold);
-            font-size: 1.32rem;
+            font-size: 1.35rem;
+            margin-bottom: 0.6rem;
         }
 
-        .service-content p {
+        .service-body p {
             color: #d4d4d8;
-            margin-bottom: 1.4rem;
             font-size: 0.96rem;
+            margin-bottom: 1.3rem;
         }
 
-        .service-link {
+        .card-action {
             color: var(--gold);
             text-decoration: none;
             font-weight: 700;
-            font-size: 0.95rem;
             display: inline-flex;
             align-items: center;
             gap: 6px;
             transition: gap 0.25s;
         }
 
-        .service-link:hover { gap: 12px; }
+        .card-action:hover { gap: 12px; }
 
-        /* Интерактивный 3D-конструктор и калькулятор */
+        /* =========================================================
+           5. ИНТЕРАКТИВНЫЙ 3D-КОНСТРУКТОР ПОТОЛКА
+           ========================================================= */
         .calculator-section {
-            padding: 5.5rem 0;
-            background: var(--bg-main);
+            background: var(--bg-dark);
         }
 
-        .calc-box {
-            background: var(--bg-sec);
-            border: 1px solid #2e2e36;
-            border-radius: 16px;
+        .calc-wrapper {
+            background: var(--bg-panel);
+            border: 1px solid #2e2e38;
+            border-radius: 18px;
             padding: 2.2rem;
-            max-width: 980px;
+            max-width: 960px;
             margin: 0 auto;
-            box-shadow: 0 15px 45px rgba(0, 0, 0, 0.6);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
         }
 
-        /* Живой превью-макет потолка */
-        .room-preview {
+        .room-stage {
             position: relative;
-            height: 220px;
-            border-radius: 12px;
-            margin-bottom: 2rem;
+            height: 230px;
+            border-radius: 14px;
             overflow: hidden;
-            border: 1px solid #383842;
-            background: linear-gradient(180deg, #1b1b20 0%, #27272e 55%, #16161a 100%);
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            transition: all 0.4s ease;
+            margin-bottom: 2rem;
+            border: 1px solid #3a3a46;
+            background: linear-gradient(180deg, #17171d 0%, #262630 60%, #121216 100%);
         }
 
-        .ceiling-plane {
-            position: relative;
-            height: 56%;
+        .ceiling-canvas-plane {
             width: 100%;
-            clip-path: polygon(0 0, 100% 0, 88% 100%, 12% 100%);
-            transition: all 0.45s ease;
+            height: 58%;
+            clip-path: polygon(0 0, 100% 0, 86% 100%, 14% 100%);
+            transition: all 0.4s ease;
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 24px;
             flex-wrap: wrap;
-            padding: 14px 14%;
+            gap: 22px;
+            padding: 16px 15%;
         }
 
-        /* Текстуры полотен в превью */
-        .ceiling-plane.matte {
-            background: linear-gradient(180deg, #e5e5e8 0%, #cfcfd4 100%);
+        .ceiling-canvas-plane.matte {
+            background: linear-gradient(180deg, #ececef 0%, #d2d2d8 100%);
         }
 
-        .ceiling-plane.glossy {
-            background: linear-gradient(135deg, #ffffff 0%, #d4d8e2 35%, #ffffff 55%, #b8becb 100%);
-            box-shadow: inset 0 -10px 25px rgba(255, 255, 255, 0.85);
+        .ceiling-canvas-plane.glossy {
+            background: linear-gradient(135deg, #ffffff 0%, #cfd6e6 35%, #ffffff 55%, #aeb7ca 100%);
+            box-shadow: inset 0 -12px 28px rgba(255, 255, 255, 0.9);
         }
 
-        .ceiling-plane.fabric {
-            background-color: #ece8df;
-            background-image: radial-gradient(rgba(0,0,0,0.08) 1px, transparent 0);
+        .ceiling-canvas-plane.fabric {
+            background-color: #efeae0;
+            background-image: radial-gradient(rgba(0,0,0,0.09) 1px, transparent 0);
             background-size: 6px 6px;
         }
 
-        /* Парящий контур */
-        .ceiling-plane.contour-on {
-            box-shadow: 0 12px 35px var(--led-color, rgba(255, 215, 0, 0.85));
+        .ceiling-canvas-plane.led-active {
             border-bottom: 3px solid var(--led-solid, #ffd700);
+            box-shadow: 0 14px 40px var(--led-glow, rgba(255, 215, 0, 0.9));
         }
 
-        .spot-lamp {
+        .lamp-dot {
             width: 18px;
             height: 10px;
             border-radius: 50%;
             background: #fff;
-            box-shadow: 0 0 16px 5px var(--led-color, rgba(255, 215, 0, 0.9));
-            transition: all 0.3s ease;
-            animation: popLamp 0.25s ease;
+            box-shadow: 0 0 18px 6px var(--led-glow, rgba(255, 215, 0, 0.95));
+            animation: lampPop 0.25s ease;
         }
 
-        @keyframes popLamp {
+        @keyframes lampPop {
             from { transform: scale(0); }
             to { transform: scale(1); }
         }
 
-        .room-label {
+        .stage-hud {
             position: absolute;
             bottom: 12px;
             left: 16px;
-            background: rgba(14, 14, 16, 0.82);
+            right: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            background: rgba(9, 9, 11, 0.82);
             border: 1px solid rgba(255, 215, 0, 0.35);
-            color: #f4f4f5;
-            padding: 0.3rem 0.8rem;
-            border-radius: 6px;
-            font-size: 0.84rem;
+            padding: 0.45rem 0.9rem;
+            border-radius: 8px;
+            font-size: 0.85rem;
             backdrop-filter: blur(6px);
         }
 
@@ -573,57 +596,72 @@
             align-items: center;
         }
 
-        .calc-control {
-            margin-bottom: 1.4rem;
+        .ctrl-group {
+            margin-bottom: 1.35rem;
         }
 
-        .calc-control label {
+        .ctrl-group label {
             display: flex;
             justify-content: space-between;
+            font-weight: 700;
             margin-bottom: 0.55rem;
-            font-weight: 600;
-            color: #fff;
-            font-size: 0.96rem;
+            font-size: 0.95rem;
         }
 
-        .calc-control label span {
+        .ctrl-group label span {
             color: var(--gold);
         }
 
-        .calc-types {
+        .btn-row {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
             gap: 0.6rem;
         }
 
-        .type-btn {
-            background: #232329;
-            border: 1px solid #3a3a44;
+        .opt-btn {
+            background: #1e1e24;
+            border: 1px solid #363642;
             color: #d4d4d8;
             padding: 0.7rem 0.5rem;
             border-radius: 8px;
+            font-weight: 700;
             cursor: pointer;
-            font-weight: 600;
-            font-size: 0.92rem;
-            transition: all 0.25s;
-            text-align: center;
+            transition: all 0.2s;
         }
 
-        .type-btn.active, .type-btn:hover {
-            background: rgba(255, 215, 0, 0.14);
+        .opt-btn.active, .opt-btn:hover {
+            background: rgba(255, 215, 0, 0.16);
             border-color: var(--gold);
             color: var(--gold);
         }
 
-        .toggle-row {
+        input[type="range"] {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 6px;
+            background: #2f2f38;
+            border-radius: 5px;
+            outline: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: var(--gold);
+            cursor: pointer;
+            box-shadow: 0 0 14px rgba(255, 215, 0, 0.85);
+        }
+
+        .switch-box {
             display: flex;
-            align-items: center;
             justify-content: space-between;
-            background: #232329;
+            align-items: center;
+            background: #1e1e24;
+            border: 1px solid #363642;
             padding: 0.75rem 1rem;
             border-radius: 8px;
-            border: 1px solid #3a3a44;
-            margin-top: 0.5rem;
         }
 
         .switch {
@@ -632,114 +670,75 @@
             height: 26px;
         }
 
-        .switch input {
-            opacity: 0;
-            width: 0;
-            height: 0;
-        }
+        .switch input { opacity: 0; width: 0; height: 0; }
 
-        .slider-round {
+        .slider-pill {
             position: absolute;
-            cursor: pointer;
             inset: 0;
-            background-color: #3f3f46;
-            transition: 0.3s;
+            background: #3f3f46;
             border-radius: 26px;
+            cursor: pointer;
+            transition: 0.3s;
         }
 
-        .slider-round::before {
+        .slider-pill::before {
+            content: '';
             position: absolute;
-            content: "";
-            height: 20px;
             width: 20px;
+            height: 20px;
             left: 3px;
             bottom: 3px;
-            background-color: white;
+            background: #fff;
+            border-radius: 50%;
             transition: 0.3s;
-            border-radius: 50%;
         }
 
-        input:checked + .slider-round {
-            background-color: var(--gold);
-        }
+        input:checked + .slider-pill { background: var(--gold); }
+        input:checked + .slider-pill::before { transform: translateX(22px); background: #09090b; }
 
-        input:checked + .slider-round::before {
-            transform: translateX(22px);
-            background-color: #111;
-        }
-
-        input[type="range"] {
-            -webkit-appearance: none;
-            width: 100%;
-            height: 6px;
-            background: #32323a;
-            border-radius: 5px;
-            outline: none;
-        }
-
-        input[type="range"]::-webkit-slider-thumb {
-            -webkit-appearance: none;
-            width: 20px;
-            height: 20px;
-            border-radius: 50%;
-            background: var(--gold);
-            cursor: pointer;
-            box-shadow: 0 0 12px rgba(255, 215, 0, 0.75);
-            transition: transform 0.2s;
-        }
-
-        input[type="range"]::-webkit-slider-thumb:hover {
-            transform: scale(1.2);
-        }
-
-        .calc-result {
-            background: linear-gradient(160deg, #222228, #18181c);
-            border: 1px solid rgba(255, 215, 0, 0.38);
-            border-radius: 12px;
+        .price-card {
+            background: linear-gradient(165deg, #1f1f26, #141418);
+            border: 1px solid rgba(255, 215, 0, 0.45);
+            border-radius: 14px;
             padding: 2rem 1.6rem;
             text-align: center;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
         }
 
-        .calc-result p {
-            color: #a1a1aa;
-            font-size: 0.94rem;
-        }
-
-        .calc-price {
-            font-size: 2.6rem;
-            font-weight: 800;
+        .price-value {
+            font-size: 2.7rem;
+            font-weight: 900;
             color: var(--gold);
             margin: 0.5rem 0 0.8rem;
-            text-shadow: 0 0 20px rgba(255, 215, 0, 0.25);
+            text-shadow: 0 0 24px rgba(255, 215, 0, 0.35);
         }
 
-        .calc-note {
-            font-size: 0.82rem !important;
-            color: #71717a !important;
-            margin-bottom: 1.4rem !important;
+        .price-note {
+            font-size: 0.82rem;
+            color: #8e8e98;
+            margin-bottom: 1.4rem;
         }
 
-        /* Сравнение ДО / ПОСЛЕ */
-        .before-after-section {
-            padding: 5.5rem 0;
-            background: var(--bg-sec);
+        /* =========================================================
+           6. СЛАЙДЕР «ДО / ПОСЛЕ»
+           ========================================================= */
+        .ba-section {
+            background: var(--bg-panel);
         }
 
-        .ba-container {
+        .ba-box {
             position: relative;
             max-width: 860px;
             height: 400px;
             margin: 0 auto;
-            border-radius: 14px;
+            border-radius: 16px;
             overflow: hidden;
-            border: 1px solid rgba(255, 215, 0, 0.35);
-            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.6);
-            user-select: none;
+            border: 1px solid rgba(255, 215, 0, 0.4);
             cursor: ew-resize;
+            user-select: none;
+            box-shadow: 0 18px 45px rgba(0, 0, 0, 0.65);
         }
 
-        .ba-after, .ba-before {
+        .ba-box img {
             position: absolute;
             inset: 0;
             width: 100%;
@@ -747,7 +746,7 @@
             object-fit: cover;
         }
 
-        .ba-before-wrap {
+        .ba-before-layer {
             position: absolute;
             top: 0;
             left: 0;
@@ -757,110 +756,100 @@
             border-right: 3px solid var(--gold);
         }
 
-        .ba-before-wrap img {
-            width: 860px;
+        .ba-before-layer img {
             max-width: none;
-            height: 100%;
-            object-fit: cover;
-            filter: grayscale(85%) contrast(115%) brightness(65%);
+            filter: grayscale(90%) contrast(120%) brightness(60%);
         }
 
-        .ba-badge {
+        .ba-tag {
             position: absolute;
             top: 16px;
-            padding: 0.35rem 0.9rem;
+            padding: 5px 14px;
             border-radius: 20px;
             font-size: 0.85rem;
             font-weight: 700;
-            background: rgba(14, 14, 16, 0.8);
-            backdrop-filter: blur(6px);
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            z-index: 4;
+            background: rgba(9, 9, 11, 0.82);
+            z-index: 3;
         }
 
-        .ba-badge.left { left: 16px; color: #d4d4d8; }
-        .ba-badge.right { right: 16px; color: var(--gold); border-color: var(--gold); }
+        .ba-tag.l { left: 16px; color: #d4d4d8; }
+        .ba-tag.r { right: 16px; color: var(--gold); border: 1px solid var(--gold); }
 
-        .ba-handle {
+        .ba-knob {
             position: absolute;
             top: 50%;
             left: 50%;
             transform: translate(-50%, -50%);
-            width: 44px;
-            height: 44px;
+            width: 46px;
+            height: 46px;
             border-radius: 50%;
             background: var(--gold);
-            color: #111;
+            color: #09090b;
+            font-weight: 900;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-weight: 900;
-            box-shadow: 0 0 20px rgba(0, 0, 0, 0.8);
-            z-index: 5;
+            box-shadow: 0 0 22px rgba(0, 0, 0, 0.9);
+            z-index: 4;
             pointer-events: none;
         }
 
-        /* Портфолио */
-        .portfolio {
-            padding: 5.5rem 0;
-            background: var(--bg-main);
-        }
+        /* =========================================================
+           7. ПОРТФОЛИО, FAQ, ОТЗЫВЫ И КОНТАКТЫ
+           ========================================================= */
+        .portfolio { background: var(--bg-dark); }
 
         .portfolio-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-            gap: 1.5rem;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.4rem;
         }
 
         .portfolio-item {
             position: relative;
-            overflow: hidden;
+            height: 225px;
             border-radius: 12px;
-            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
-            border: 1px solid #2e2e36;
+            overflow: hidden;
+            border: 1px solid #2c2c35;
             cursor: pointer;
-            height: 230px;
         }
 
         .portfolio-item img {
             width: 100%;
             height: 100%;
             object-fit: cover;
-            transition: transform 0.55s ease;
+            transition: transform 0.5s;
         }
 
-        .portfolio-overlay {
+        .portfolio-item:hover img { transform: scale(1.1); }
+
+        .portfolio-hover {
             position: absolute;
             inset: 0;
-            background: linear-gradient(to top, rgba(14, 14, 16, 0.85), rgba(14, 14, 16, 0.25));
+            background: rgba(9, 9, 11, 0.6);
             display: flex;
-            align-items: flex-end;
-            justify-content: space-between;
-            padding: 1.1rem;
+            align-items: center;
+            justify-content: center;
             opacity: 0;
-            transition: opacity 0.3s ease;
+            transition: opacity 0.3s;
         }
 
-        .portfolio-overlay span {
+        .portfolio-hover span {
             color: var(--gold);
-            font-weight: 600;
-            font-size: 0.9rem;
-            border: 1px solid rgba(255, 215, 0, 0.5);
-            padding: 0.35rem 0.85rem;
+            border: 1px solid var(--gold);
+            padding: 6px 16px;
             border-radius: 20px;
-            background: rgba(14, 14, 16, 0.75);
+            font-weight: 700;
+            background: rgba(9, 9, 11, 0.8);
         }
 
-        .portfolio-item:hover img { transform: scale(1.09); }
-        .portfolio-item:hover .portfolio-overlay { opacity: 1; }
+        .portfolio-item:hover .portfolio-hover { opacity: 1; }
 
-        /* Лайтбокс */
         .lightbox {
             display: none;
             position: fixed;
             inset: 0;
-            background: rgba(8, 8, 10, 0.94);
-            backdrop-filter: blur(8px);
+            background: rgba(5, 5, 7, 0.94);
             z-index: 2000;
             align-items: center;
             justify-content: center;
@@ -874,351 +863,230 @@
             max-height: 85vh;
             border-radius: 10px;
             border: 2px solid var(--gold);
-            box-shadow: 0 0 50px rgba(0, 0, 0, 0.9);
         }
 
-        .lightbox-close, .lightbox-prev, .lightbox-next {
+        .lb-btn {
             position: absolute;
-            background: rgba(24, 24, 28, 0.85);
-            color: var(--gold);
-            border: 1px solid var(--gold);
             width: 46px;
             height: 46px;
             border-radius: 50%;
+            background: #1b1b21;
+            color: var(--gold);
+            border: 1px solid var(--gold);
             font-size: 1.4rem;
             cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: all 0.25s;
         }
 
-        .lightbox-close:hover, .lightbox-prev:hover, .lightbox-next:hover {
-            background: var(--gold);
-            color: #111;
-        }
+        .lb-close { top: 24px; right: 24px; }
+        .lb-prev { left: 24px; }
+        .lb-next { right: 24px; }
 
-        .lightbox-close { top: 24px; right: 24px; }
-        .lightbox-prev { left: 24px; }
-        .lightbox-next { right: 24px; }
-
-        /* FAQ */
-        .faq {
-            padding: 5.5rem 0;
-            background: var(--bg-sec);
-        }
+        .faq { background: var(--bg-panel); }
 
         .faq-list {
-            max-width: 850px;
+            max-width: 840px;
             margin: 0 auto;
         }
 
         .faq-item {
             background: var(--bg-card);
-            margin-bottom: 1rem;
+            border: 1px solid #2c2c35;
             border-radius: 10px;
-            border: 1px solid #2e2e36;
+            margin-bottom: 1rem;
             overflow: hidden;
-            transition: border-color 0.3s;
         }
 
         .faq-item.open { border-color: var(--gold); }
 
-        .faq-question {
-            padding: 1.3rem 1.5rem;
-            cursor: pointer;
+        .faq-q {
+            padding: 1.25rem 1.5rem;
             display: flex;
             justify-content: space-between;
             align-items: center;
             color: var(--gold);
-            font-weight: 600;
-            font-size: 1.08rem;
-            user-select: none;
+            font-weight: 700;
+            cursor: pointer;
         }
 
-        .faq-icon {
-            font-size: 1.4rem;
-            transition: transform 0.3s ease;
-        }
-
-        .faq-item.open .faq-icon { transform: rotate(45deg); }
-
-        .faq-answer {
+        .faq-a {
             max-height: 0;
             overflow: hidden;
-            transition: max-height 0.35s ease, padding 0.35s ease;
             padding: 0 1.5rem;
             color: #d4d4d8;
+            transition: max-height 0.35s ease, padding 0.35s ease;
         }
 
-        .faq-item.open .faq-answer {
-            max-height: 220px;
+        .faq-item.open .faq-a {
+            max-height: 200px;
             padding: 0 1.5rem 1.3rem;
         }
 
-        /* Отзывы */
-        .reviews {
-            padding: 5.5rem 0;
-            background: var(--bg-main);
-        }
+        .reviews { background: var(--bg-dark); }
 
         .reviews-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 1.6rem;
+            grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+            gap: 1.5rem;
         }
 
-        .review {
+        .review-card {
             background: var(--bg-card);
-            padding: 1.8rem;
+            border: 1px solid #2c2c35;
             border-radius: 12px;
-            border: 1px solid #2e2e36;
-            transition: transform 0.3s, border-color 0.3s;
+            padding: 1.8rem;
         }
 
-        .review:hover {
-            transform: translateY(-6px);
-            border-color: rgba(255, 215, 0, 0.5);
-        }
-
-        .review-stars {
+        .stars {
             color: var(--gold);
-            margin-bottom: 0.6rem;
+            margin-bottom: 0.5rem;
             letter-spacing: 2px;
         }
 
-        .review h3 {
-            color: #ffffff;
-            margin-bottom: 0.6rem;
-            font-size: 1.1rem;
-        }
+        .contacts { background: var(--bg-panel); }
 
-        .review p {
-            color: #d4d4d8;
-            font-style: italic;
-        }
-
-        /* Контакты */
-        .contacts {
-            padding: 5.5rem 0;
-            background: var(--bg-sec);
-        }
-
-        .contacts-content {
+        .contacts-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
             gap: 2rem;
         }
 
-        .contact-info, .contact-form {
+        .contact-card {
             background: var(--bg-card);
-            padding: 2.2rem;
+            border: 1px solid #2c2c35;
             border-radius: 14px;
-            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.35);
-            border: 1px solid #2e2e36;
+            padding: 2.2rem;
         }
 
-        .contact-info h3, .contact-form h3 {
-            margin-bottom: 1.2rem;
-            color: white;
+        .contact-card h3 {
             font-size: 1.4rem;
-        }
-
-        .contact-info p {
-            margin-bottom: 0.7rem;
-            color: #e4e4e7;
+            margin-bottom: 1.2rem;
         }
 
         .phone-link {
-            color: var(--gold) !important;
+            color: var(--gold);
             text-decoration: none;
-            font-weight: bold;
-            font-size: 1.12rem;
+            font-weight: 800;
+            font-size: 1.15rem;
         }
 
-        .social-links {
-            margin-top: 1.2rem;
+        .socials {
             display: flex;
             gap: 1rem;
+            margin-top: 1.2rem;
         }
 
-        .social-links a {
+        .socials a {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            border: 1px solid var(--gold);
+            color: var(--gold);
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            width: 44px;
-            height: 44px;
-            background: #282830;
-            color: var(--gold);
-            border-radius: 50%;
-            transition: all 0.3s;
-            border: 1px solid var(--gold);
+            transition: 0.25s;
         }
 
-        .social-links a:hover {
+        .socials a:hover {
             background: var(--gold);
-            color: #111;
-            transform: translateY(-3px);
+            color: #09090b;
         }
 
-        .form-group {
-            margin-bottom: 1.1rem;
-        }
+        .form-group { margin-bottom: 1.1rem; }
+        .form-group label { display: block; margin-bottom: 0.4rem; font-size: 0.94rem; }
 
-        .form-group label {
-            display: block;
-            margin-bottom: 0.4rem;
-            color: #e4e4e7;
-            font-size: 0.94rem;
-        }
-
-        .form-group input,
-        .form-group textarea {
+        .form-group input, .form-group textarea {
             width: 100%;
             padding: 0.85rem;
-            border: 1px solid #383842;
             border-radius: 8px;
-            background: #141418;
-            color: #ffffff;
+            border: 1px solid #363642;
+            background: #101014;
+            color: #fff;
             font-size: 1rem;
-            transition: border-color 0.3s, box-shadow 0.3s;
         }
 
-        .form-group input:focus,
-        .form-group textarea:focus {
+        .form-group input:focus, .form-group textarea:focus {
             outline: none;
             border-color: var(--gold);
-            box-shadow: 0 0 0 3px rgba(255, 215, 0, 0.16);
         }
 
-        .form-group textarea {
-            height: 110px;
-            resize: vertical;
-        }
+        .form-group textarea { height: 105px; resize: vertical; }
 
-        .form-success {
+        .form-ok {
             display: none;
             margin-top: 1rem;
             padding: 1rem;
-            background: rgba(46, 204, 113, 0.14);
+            border-radius: 8px;
+            background: rgba(46, 204, 113, 0.15);
             border: 1px solid #2ecc71;
             color: #a8f0c6;
-            border-radius: 8px;
-            font-size: 0.95rem;
-        }
-
-        /* Плавающий виджет связи */
-        .floating-contact {
-            position: fixed;
-            bottom: 24px;
-            right: 24px;
-            z-index: 999;
-            display: flex;
-            flex-direction: column;
-            align-items: flex-end;
-            gap: 10px;
-        }
-
-        .floating-menu {
-            display: none;
-            flex-direction: column;
-            gap: 10px;
-            margin-bottom: 6px;
-        }
-
-        .floating-menu.show { display: flex; }
-
-        .floating-item {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            background: #232329;
-            color: #fff;
-            text-decoration: none;
-            padding: 0.7rem 1.1rem;
-            border-radius: 50px;
-            border: 1px solid var(--gold);
-            font-size: 0.9rem;
-            font-weight: 600;
-            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6);
-            transition: transform 0.2s, background 0.2s;
-        }
-
-        .floating-item:hover {
-            background: var(--gold);
-            color: #111;
-            transform: translateX(-4px);
-        }
-
-        .floating-btn {
-            width: 60px;
-            height: 60px;
-            border-radius: 50%;
-            background: linear-gradient(135deg, #ffd700, #f5a600);
-            color: #111;
-            border: none;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            box-shadow: 0 6px 24px rgba(255, 215, 0, 0.5);
-            animation: pulseGold 2.2s infinite;
-            transition: transform 0.3s;
-        }
-
-        .floating-btn:hover { transform: scale(1.08); }
-
-        @keyframes pulseGold {
-            0% { box-shadow: 0 0 0 0 rgba(255, 215, 0, 0.65); }
-            70% { box-shadow: 0 0 0 16px rgba(255, 215, 0, 0); }
-            100% { box-shadow: 0 0 0 0 rgba(255, 215, 0, 0); }
         }
 
         footer {
-            background: #09090b;
-            color: #71717a;
+            background: #060608;
             text-align: center;
             padding: 2rem 0;
-            border-top: 1px solid #1f1f24;
+            color: #71717a;
+            border-top: 1px solid #1e1e24;
         }
 
         @media (max-width: 768px) {
-            .cursor-glow { display: none; }
+            .heatgun-rail {
+                right: 4px;
+                width: 54px;
+            }
+            .heatgun-temp-tag { display: none; }
             .burger { display: flex; }
-
             .nav-links {
                 position: fixed;
                 top: 0;
                 right: -100%;
                 width: 75%;
                 height: 100vh;
-                background: rgba(14, 14, 16, 0.98);
+                background: rgba(9, 9, 11, 0.98);
                 flex-direction: column;
                 justify-content: center;
-                gap: 2rem;
-                transition: right 0.35s ease;
-                border-left: 1px solid var(--border-subtle);
+                align-items: center;
+                transition: right 0.35s;
             }
-
-            .nav-links.nav-active { right: 0; }
-            .nav-links li { margin-left: 0; }
-            .nav-links a { font-size: 1.25rem; }
-
-            .hero h1 { font-size: 2.05rem; }
+            .nav-links.open { right: 0; }
             .calc-grid { grid-template-columns: 1fr; }
-            .ba-container { height: 270px; }
+            .ba-box { height: 260px; }
         }
     </style>
 </head>
 <body>
     <div class="scroll-progress" id="scrollProgress"></div>
-    <div class="cursor-glow" id="cursorGlow"></div>
+
+    <!-- МОНТАЖНАЯ ТЕПЛОВАЯ ПУШКА С ПЛАМЕНЕМ ПРИ СКРОЛЛЕ -->
+    <div class="heatgun-rail" aria-hidden="true">
+        <div class="heatgun-rig" id="heatgunRig">
+            <div class="heatgun-temp-tag" id="heatgunTemp">65°C • НАТЯЖКА</div>
+            <!-- SVG газовой монтажной тепловой пушки -->
+            <svg class="heatgun-body" viewBox="0 0 64 64" fill="none">
+                <!-- Ручка сверху -->
+                <path d="M22 14H42V20H22V14Z" fill="#ffd700"/>
+                <rect x="25" y="10" width="14" height="4" rx="2" fill="#ff9d00"/>
+                <!-- Основной цилиндр пушки (направлен вниз) -->
+                <rect x="16" y="20" width="32" height="28" rx="6" fill="#27272f" stroke="#ffd700" stroke-width="2.2"/>
+                <!-- Решётка воздухозаборника сверху -->
+                <line x1="22" y1="25" x2="42" y2="25" stroke="#ffd700" stroke-width="2" stroke-linecap="round"/>
+                <line x1="22" y1="30" x2="42" y2="30" stroke="#ff9d00" stroke-width="2" stroke-linecap="round"/>
+                <!-- Сопло снизу -->
+                <path d="M20 48H44L47 56H17L20 48Z" fill="#ff9d00" stroke="#ffd700" stroke-width="1.8"/>
+                <!-- Индикатор работы -->
+                <circle cx="32" cy="39" r="3.5" fill="#ff4500"/>
+            </svg>
+            <!-- Живое анимированное пламя -->
+            <canvas id="flameCanvas" width="74" height="110"></canvas>
+        </div>
+    </div>
 
     <!-- Навигация -->
     <div class="navbar-wrapper" id="navbar">
         <div class="container">
             <nav>
-                <a href="#home" class="logo"><span class="logo-dot"></span>AVM Ceiling Systems</a>
+                <a href="#home" class="logo"><span class="logo-flame"></span>AVM Ceiling Systems</a>
                 <ul class="nav-links" id="navLinks">
                     <li><a href="#home">Главная</a></li>
                     <li><a href="#services">Услуги</a></li>
@@ -1228,25 +1096,26 @@
                     <li><a href="#faq">FAQ</a></li>
                     <li><a href="#contacts">Контакты</a></li>
                 </ul>
-                <div class="burger" id="burger" aria-label="Меню">
-                    <span></span><span></span><span></span>
-                </div>
+                <div class="burger" id="burger"><span></span><span></span><span></span></div>
             </nav>
         </div>
     </div>
 
-    <!-- Hero -->
+    <!-- Первый экран -->
     <header id="home">
-        <div class="ceiling-glow-bar"></div>
-        <canvas id="heroParticles"></canvas>
+        <div class="top-led-strip"></div>
+        <canvas id="sparksCanvas"></canvas>
         <div class="container">
             <div class="hero reveal active">
                 <div class="hero-badge">Краснодар и край • Бесплатный выезд замерщика</div>
-                <h1>Монтаж натяжных потолков в Краснодаре | <span>AVM Ceiling Systems</span></h1>
-                <p>Мы 5 лет на рынке, предлагаем качественный монтаж с использованием премиум-материалов и гарантируем доступные цены. Доверьте нам преображение вашего пространства — быстро, профессионально и по честной цене!</p>
-                <div class="hero-buttons">
+                <h1>
+                    Монтаж натяжных потолков в Краснодаре
+                    <span class="highlight">AVM Ceiling Systems</span>
+                </h1>
+                <p>Мы 5 лет на рынке, предлагаем качественный монтаж с использованием премиум-материалов и гарантируем доступные цены. Листайте вниз — наша пушка уже прогревает полотно для вашего идеального интерьера!</p>
+                <div class="hero-actions">
                     <a href="#contacts" class="btn">Заказать бесплатный замер</a>
-                    <a href="#calculator" class="btn btn-outline">Примерить потолок и цену</a>
+                    <a href="#calculator" class="btn btn-outline">Собрать потолок и цену</a>
                 </div>
 
                 <div class="stats-bar">
@@ -1275,128 +1144,131 @@
     <section class="services" id="services">
         <div class="container">
             <h2 class="reveal">Наши услуги по монтажу натяжных потолков</h2>
-            <p class="section-subtitle reveal">Подберём фактуру, профиль и сценарий освещения под ваш интерьер</p>
+            <p class="sec-sub reveal">Наведите курсор на карточку или выберите фактуру для мгновенной примерки</p>
             <div class="services-grid">
                 <div class="service-card tilt-card reveal">
-                    <div class="service-img-wrap">
-                        <span class="service-tag">Визуальный объём</span>
+                    <div class="service-img-box">
+                        <span class="service-badge">Зеркальный объём</span>
                         <img src="Глянец.jpg" alt="Монтаж глянцевых натяжных потолков в Краснодаре">
                     </div>
-                    <div class="service-content">
+                    <div class="service-body">
                         <div>
                             <h3>Глянцевые потолки</h3>
-                            <p>Создают эффект зеркальной поверхности, визуально увеличивают пространство и добавляют света. Идеально подходят для небольших помещений.</p>
+                            <p>Создают эффект зеркальной поверхности, визуально увеличивают пространство. Идеально подходят для небольших помещений.</p>
                         </div>
-                        <a href="#calculator" class="service-link" data-calc-type="glossy">Примерить в конструкторе &rarr;</a>
+                        <a href="#calculator" class="card-action" data-pick="glossy">Примерить в конструкторе &rarr;</a>
                     </div>
                 </div>
 
                 <div class="service-card tilt-card reveal">
-                    <div class="service-img-wrap">
-                        <span class="service-tag">Хит продаж</span>
+                    <div class="service-img-box">
+                        <span class="service-badge">Классика без бликов</span>
                         <img src="Матовый.jpg" alt="Монтаж матовых натяжных потолков в Краснодаре">
                     </div>
-                    <div class="service-content">
+                    <div class="service-body">
                         <div>
                             <h3>Матовые потолки</h3>
-                            <p>Классический вариант без бликов, имитирующий идеально ровную традиционную штукатурку. Подходят для любого интерьера.</p>
+                            <p>Классический вариант, имитирующий традиционную штукатурку. Подходят для любого интерьера.</p>
                         </div>
-                        <a href="#calculator" class="service-link" data-calc-type="matte">Примерить в конструкторе &rarr;</a>
+                        <a href="#calculator" class="card-action" data-pick="matte">Примерить в конструкторе &rarr;</a>
                     </div>
                 </div>
 
                 <div class="service-card tilt-card reveal">
-                    <div class="service-img-wrap">
-                        <span class="service-tag">Премиум ЭКО</span>
+                    <div class="service-img-box">
+                        <span class="service-badge">Премиум ЭКО</span>
                         <img src="Тканевый.jpg" alt="Монтаж тканевых натяжных потолков в Краснодаре">
                     </div>
-                    <div class="service-content">
+                    <div class="service-body">
                         <div>
                             <h3>Тканевые потолки</h3>
-                            <p>Экологичные, дышащие, бесшовные и подходят для аллергиков. Идеальны для спален и детских комнат.</p>
+                            <p>Экологичные, дышащие, подходят для аллергиков. Идеальны для спален и детских комнат.</p>
                         </div>
-                        <a href="#calculator" class="service-link" data-calc-type="fabric">Примерить в конструкторе &rarr;</a>
+                        <a href="#calculator" class="card-action" data-pick="fabric">Примерить в конструкторе &rarr;</a>
                     </div>
                 </div>
             </div>
         </div>
     </section>
 
-    <!-- Интерактивный 3D-конструктор потолка -->
+    <!-- Живой 3D-конструктор потолка -->
     <section class="calculator-section" id="calculator">
         <div class="container">
-            <h2 class="reveal">Живой конструктор потолка и расчёт цены</h2>
-            <p class="section-subtitle reveal">Посмотрите, как будет выглядеть полотно со светильниками и парящей подсветкой</p>
-            <div class="calc-box reveal">
-                <!-- Визуальный макет комнаты -->
-                <div class="room-preview" id="roomPreview">
-                    <div class="ceiling-plane matte contour-on" id="ceilingPlane"></div>
-                    <div class="room-label" id="roomLabel">Полотно: Матовое • Светильников: 6 • Парящий контур: Вкл</div>
+            <h2 class="reveal">Живой конструктор потолка и цены</h2>
+            <p class="sec-sub reveal">Меняйте тип полотна, температуру света и количество светильников в реальном времени</p>
+            <div class="calc-wrapper reveal">
+                <div class="room-stage">
+                    <div class="ceiling-canvas-plane matte led-active" id="ceilingPlane"></div>
+                    <div class="stage-hud" id="stageHud">
+                        <span>Полотно: <strong>Матовое</strong></span>
+                        <span>Светильников: <strong>6 шт.</strong></span>
+                        <span>Парящий контур: <strong>Вкл</strong></span>
+                    </div>
                 </div>
 
                 <div class="calc-grid">
                     <div>
-                        <div class="calc-control">
-                            <label>Фактура полотна:</label>
-                            <div class="calc-types">
-                                <button type="button" class="type-btn active" data-type="matte" data-price="450">Матовый</button>
-                                <button type="button" class="type-btn" data-type="glossy" data-price="500">Глянцевый</button>
-                                <button type="button" class="type-btn" data-type="fabric" data-price="1100">Тканевый</button>
+                        <div class="ctrl-group">
+                            <label>Тип полотна:</label>
+                            <div class="btn-row">
+                                <button type="button" class="opt-btn active" data-type="matte" data-price="450">Матовый</button>
+                                <button type="button" class="opt-btn" data-type="glossy" data-price="500">Глянцевый</button>
+                                <button type="button" class="opt-btn" data-type="fabric" data-price="1100">Тканевый</button>
                             </div>
                         </div>
 
-                        <div class="calc-control">
-                            <label>Температура света:</label>
-                            <div class="calc-types">
-                                <button type="button" class="type-btn light-btn active" data-led="rgba(255, 215, 0, 0.85)" data-solid="#ffd700">Тёплый 3000K</button>
-                                <button type="button" class="type-btn light-btn" data-led="rgba(255, 250, 235, 0.9)" data-solid="#ffffff">Нейтральный 4000K</button>
-                                <button type="button" class="type-btn light-btn" data-led="rgba(165, 225, 255, 0.9)" data-solid="#9be2ff">Холодный 6000K</button>
+                        <div class="ctrl-group">
+                            <label>Температура освещения:</label>
+                            <div class="btn-row">
+                                <button type="button" class="opt-btn led-btn active" data-glow="rgba(255, 215, 0, 0.9)" data-solid="#ffd700">Тёплый 3000K</button>
+                                <button type="button" class="opt-btn led-btn" data-glow="rgba(255, 255, 255, 0.95)" data-solid="#ffffff">Дневной 4000K</button>
+                                <button type="button" class="opt-btn led-btn" data-glow="rgba(140, 220, 255, 0.95)" data-solid="#8cdcff">Холодный 6000K</button>
                             </div>
                         </div>
 
-                        <div class="calc-control">
-                            <label>Площадь помещения: <span id="areaVal">18 м²</span></label>
-                            <input type="range" id="areaRange" min="4" max="100" value="18">
+                        <div class="ctrl-group">
+                            <label>Площадь комнаты: <span id="areaTxt">18 м²</span></label>
+                            <input type="range" id="areaInput" min="4" max="100" value="18">
                         </div>
 
-                        <div class="calc-control">
-                            <label>Точечные светильники: <span id="lightsVal">6 шт.</span></label>
-                            <input type="range" id="lightsRange" min="0" max="24" value="6">
+                        <div class="ctrl-group">
+                            <label>Точечные светильники: <span id="lightsTxt">6 шт.</span></label>
+                            <input type="range" id="lightsInput" min="0" max="24" value="6">
                         </div>
 
-                        <div class="toggle-row">
-                            <span style="font-weight: 600; color: #fff;">Парящая LED-подсветка по периметру</span>
+                        <div class="switch-box">
+                            <span style="font-weight: 700;">Парящая LED-подсветка по периметру</span>
                             <label class="switch">
-                                <input type="checkbox" id="contourToggle" checked>
-                                <span class="slider-round"></span>
+                                <input type="checkbox" id="ledToggle" checked>
+                                <span class="slider-pill"></span>
                             </label>
                         </div>
                     </div>
 
-                    <div class="calc-result">
-                        <p>Ориентировочная стоимость под ключ:</p>
-                        <div class="calc-price" id="totalPrice">13 500 ₽</div>
-                        <p class="calc-note">*В расчёт включены полотно, профиль и монтаж. Точная смета фиксируется после бесплатного замера.</p>
-                        <button type="button" class="btn" id="applyCalcBtn" style="width: 100%;">Зафиксировать расчёт</button>
+                    <div class="price-card">
+                        <p style="color: #a1a1aa;">Ориентировочно под ключ:</p>
+                        <div class="price-value" id="priceOutput">13 500 ₽</div>
+                        <p class="price-note">*Включает полотно, профиль и работу бригады. Точная смета фиксируется на замере.</p>
+                        <button type="button" class="btn" id="sendCalcBtn" style="width: 100%;">Перенести в заявку</button>
                     </div>
                 </div>
             </div>
         </div>
     </section>
 
-    <!-- Сравнение ДО и ПОСЛЕ -->
-    <section class="before-after-section" id="transform">
+    <!-- Сравнение ДО / ПОСЛЕ -->
+    <section class="ba-section" id="transform">
         <div class="container">
-            <h2 class="reveal">Преображение за 4 часа: До и После</h2>
-            <p class="section-subtitle reveal">Потяните золотой ползунок влево или вправо, чтобы увидеть результат монтажа</p>
-            <div class="ba-container reveal" id="baContainer">
-                <img src="20.jpg" alt="После установки натяжного потолка" class="ba-after">
-                <div class="ba-before-wrap" id="baBeforeWrap">
-                    <img src="20.jpg" alt="До установки натяжного потолка" id="baBeforeImg">
+            <h2 class="reveal">Преображение потолка: До и После</h2>
+            <p class="sec-sub reveal">Потяните золотой бегунок влево или вправо</p>
+            <div class="ba-box reveal" id="baBox">
+                <img src="20.jpg" alt="После монтажа натяжного потолка">
+                <div class="ba-before-layer" id="baLayer">
+                    <img src="20.jpg" alt="До монтажа натяжного потолка" id="baImgBefore">
                 </div>
-                <span class="ba-badge left">До монтажа</span>
-                <span class="ba-badge right">После AVM Ceiling</span>
-                <div class="ba-handle" id="baHandle">&#8596;</div>
+                <span class="ba-tag l">До монтажа</span>
+                <span class="ba-tag r">После AVM Ceiling</span>
+                <div class="ba-knob" id="baKnob">&#8596;</div>
             </div>
         </div>
     </section>
@@ -1404,27 +1276,26 @@
     <!-- Портфолио -->
     <section class="portfolio" id="portfolio">
         <div class="container">
-            <h2 class="reveal">Наши работы по монтажу в Краснодаре</h2>
-            <p class="section-subtitle reveal">Нажмите на любую фотографию, чтобы рассмотреть детали в полноэкранном режиме</p>
+            <h2 class="reveal">Наши работы в Краснодаре</h2>
+            <p class="sec-sub reveal">Кликните по фото для просмотра в полном размере</p>
             <div class="portfolio-grid">
-                <div class="portfolio-item reveal"><img src="2.jpg" alt="Работа 1"><div class="portfolio-overlay"><span>Увеличить</span></div></div>
-                <div class="portfolio-item reveal"><img src="14.jpg" alt="Работа 2"><div class="portfolio-overlay"><span>Увеличить</span></div></div>
-                <div class="portfolio-item reveal"><img src="20.jpg" alt="Работа 3"><div class="portfolio-overlay"><span>Увеличить</span></div></div>
-                <div class="portfolio-item reveal"><img src="21.jpg" alt="Работа 4"><div class="portfolio-overlay"><span>Увеличить</span></div></div>
-                <div class="portfolio-item reveal"><img src="22.jpg" alt="Работа 5"><div class="portfolio-overlay"><span>Увеличить</span></div></div>
-                <div class="portfolio-item reveal"><img src="23.jpg" alt="Работа 6"><div class="portfolio-overlay"><span>Увеличить</span></div></div>
-                <div class="portfolio-item reveal"><img src="24.jpg" alt="Работа 7"><div class="portfolio-overlay"><span>Увеличить</span></div></div>
-                <div class="portfolio-item reveal"><img src="25.jpg" alt="Работа 8"><div class="portfolio-overlay"><span>Увеличить</span></div></div>
+                <div class="portfolio-item reveal"><img src="2.jpg" alt="Работа 1"><div class="portfolio-hover"><span>Открыть</span></div></div>
+                <div class="portfolio-item reveal"><img src="14.jpg" alt="Работа 2"><div class="portfolio-hover"><span>Открыть</span></div></div>
+                <div class="portfolio-item reveal"><img src="20.jpg" alt="Работа 3"><div class="portfolio-hover"><span>Открыть</span></div></div>
+                <div class="portfolio-item reveal"><img src="21.jpg" alt="Работа 4"><div class="portfolio-hover"><span>Открыть</span></div></div>
+                <div class="portfolio-item reveal"><img src="22.jpg" alt="Работа 5"><div class="portfolio-hover"><span>Открыть</span></div></div>
+                <div class="portfolio-item reveal"><img src="23.jpg" alt="Работа 6"><div class="portfolio-hover"><span>Открыть</span></div></div>
+                <div class="portfolio-item reveal"><img src="24.jpg" alt="Работа 7"><div class="portfolio-hover"><span>Открыть</span></div></div>
+                <div class="portfolio-item reveal"><img src="25.jpg" alt="Работа 8"><div class="portfolio-hover"><span>Открыть</span></div></div>
             </div>
         </div>
     </section>
 
-    <!-- Лайтбокс -->
     <div class="lightbox" id="lightbox">
-        <button class="lightbox-close" id="lbClose" aria-label="Закрыть">&times;</button>
-        <button class="lightbox-prev" id="lbPrev" aria-label="Назад">&#10094;</button>
-        <img src="" alt="Просмотр работы" id="lbImg">
-        <button class="lightbox-next" id="lbNext" aria-label="Вперёд">&#10095;</button>
+        <button class="lb-btn lb-close" id="lbClose">&times;</button>
+        <button class="lb-btn lb-prev" id="lbPrev">&#10094;</button>
+        <img src="" alt="Работа" id="lbImg">
+        <button class="lb-btn lb-next" id="lbNext">&#10095;</button>
     </div>
 
     <!-- FAQ -->
@@ -1433,40 +1304,20 @@
             <h2 class="reveal">Часто задаваемые вопросы</h2>
             <div class="faq-list">
                 <div class="faq-item open reveal">
-                    <div class="faq-question">
-                        <span>Сколько стоит монтаж натяжного потолка в Краснодаре?</span>
-                        <span class="faq-icon">+</span>
-                    </div>
-                    <div class="faq-answer">
-                        <p>Цена зависит от типа потолка (глянцевый, матовый, тканевый) и площади помещения. Мы гарантируем доступные цены и премиум-качество. Уточняйте по телефону: <a href="tel:+79181171171" class="phone-link">+7 (918) 117-11-71</a>.</p>
-                    </div>
+                    <div class="faq-q"><span>Сколько стоит монтаж натяжного потолка в Краснодаре?</span><span>+</span></div>
+                    <div class="faq-a"><p>Цена зависит от типа потолка (глянцевый, матовый, тканевый) и площади помещения. Мы гарантируем доступные цены и премиум-качество. Уточняйте по телефону: <a href="tel:+79181171171" class="phone-link">+7 (918) 117-11-71</a>.</p></div>
                 </div>
                 <div class="faq-item reveal">
-                    <div class="faq-question">
-                        <span>Сколько времени занимает установка натяжного потолка?</span>
-                        <span class="faq-icon">+</span>
-                    </div>
-                    <div class="faq-answer">
-                        <p>Монтаж натяжного потолка в среднем занимает 3–5 часов. Точное время зависит от сложности конструкции и площади помещения.</p>
-                    </div>
+                    <div class="faq-q"><span>Сколько времени занимает установка натяжного потолка?</span><span>+</span></div>
+                    <div class="faq-a"><p>Монтаж натяжного потолка в среднем занимает 3–5 часов. Точное время зависит от сложности конструкции и площади помещения.</p></div>
                 </div>
                 <div class="faq-item reveal">
-                    <div class="faq-question">
-                        <span>Какие потолки лучше выбрать для спальни?</span>
-                        <span class="faq-icon">+</span>
-                    </div>
-                    <div class="faq-answer">
-                        <p>Для спальни идеально подходят тканевые потолки — они экологичные, дышащие и создают уютную атмосферу. Также популярны матовые потолки.</p>
-                    </div>
+                    <div class="faq-q"><span>Какие потолки лучше выбрать для спальни?</span><span>+</span></div>
+                    <div class="faq-a"><p>Для спальни идеально подходят тканевые потолки — они экологичные, дышащие и создают уютную атмосферу. Также популярны матовые потолки.</p></div>
                 </div>
                 <div class="faq-item reveal">
-                    <div class="faq-question">
-                        <span>Даёте ли вы гарантию на монтаж?</span>
-                        <span class="faq-icon">+</span>
-                    </div>
-                    <div class="faq-answer">
-                        <p>Да, мы предоставляем официальную гарантию на все виды натяжных потолков и выполненные работы.</p>
-                    </div>
+                    <div class="faq-q"><span>Даёте ли вы гарантию на монтаж?</span><span>+</span></div>
+                    <div class="faq-a"><p>Да, мы предоставляем официальную гарантию на все виды натяжных потолков и выполненные работы.</p></div>
                 </div>
             </div>
         </div>
@@ -1477,18 +1328,18 @@
         <div class="container">
             <h2 class="reveal">Отзывы клиентов AVM Ceiling Systems</h2>
             <div class="reviews-grid">
-                <div class="review reveal">
-                    <div class="review-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+                <div class="review-card reveal">
+                    <div class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
                     <h3>Иван, Краснодар</h3>
                     <p>«Заказал монтаж глянцевого потолка в спальне. Работа выполнена быстро и качественно! Мастера приехали вовремя, всё сделали аккуратно. Рекомендую AVM Ceiling Systems.»</p>
                 </div>
-                <div class="review reveal">
-                    <div class="review-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+                <div class="review-card reveal">
+                    <div class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
                     <h3>Елена, Краснодар</h3>
                     <p>«Установили матовые потолки в гостиной и на кухне. Осталась очень довольна результатом. Цена адекватная, качество на высоте.»</p>
                 </div>
-                <div class="review reveal">
-                    <div class="review-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+                <div class="review-card reveal">
+                    <div class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
                     <h3>Дмитрий, Краснодар</h3>
                     <p>«Выбрал тканевые потолки для детской комнаты. Материал экологичный, монтаж занял около 8 часов. Ребёнок доволен, мы тоже!»</p>
                 </div>
@@ -1500,30 +1351,24 @@
     <section class="contacts" id="contacts">
         <div class="container">
             <h2 class="reveal">Контакты</h2>
-            <div class="contacts-content">
-                <div class="contact-info reveal">
+            <div class="contacts-grid">
+                <div class="contact-card reveal">
                     <h3>Свяжитесь с нами</h3>
-                    <p><strong>Телефон:</strong></p>
+                    <p><strong>Телефоны:</strong></p>
                     <p><a href="tel:+79181171171" class="phone-link">+7 (918) 117-11-71</a></p>
                     <p><a href="tel:+79181328299" class="phone-link">+7 (918) 132-82-99</a></p>
                     <p style="margin-top: 1rem;"><strong>Адрес:</strong> г. Краснодар, монтаж натяжных потолков по всему Краснодару и Краснодарскому краю</p>
                     <p><strong>Режим работы:</strong> Пн–Вс с 9:00 до 20:00</p>
-                    <p><strong>Замер:</strong> Бесплатно по Краснодару</p>
-                    <div class="social-links">
-                        <a href="https://www.instagram.com/avmceilingsystems" target="_blank" title="Instagram" aria-label="Instagram">
-                            <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
-                                <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
-                            </svg>
+                    <p><strong>Замер:</strong> Бесплатно по городу</p>
+                    <div class="socials">
+                        <a href="https://www.instagram.com/avmceilingsystems" target="_blank" title="Instagram">
+                            <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
                         </a>
-                        <a href="https://wa.me/79181328299" target="_blank" title="WhatsApp" aria-label="WhatsApp">
-                            <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
-                                <path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-5.46-4.45-9.91-9.91-9.91zm0 2.09c4.33 0 7.82 3.49 7.82 7.82 0 4.33-3.49 7.82-7.82 7.82-1.44 0-2.83-.39-4.03-1.12l-.28-.17-3.11.82.83-3.04-.18-.29a7.68 7.68 0 0 1-1.17-4.03c0-4.33 3.49-7.82 7.82-7.82zm-.82 2.99h-.01c-.3 0-.6.05-.87.14-.29.1-.56.25-.8.44-.23.19-.42.41-.57.66-.33.52-.5 1.12-.49 1.73 0 .33.06.66.18.97.11.3.27.58.47.84.2.25.42.47.65.66.23.19.46.35.69.48.24.13.48.23.72.3.24.07.49.11.73.11.33 0 .66-.05.98-.16.31-.11.59-.27.85-.47.26-.2.49-.44.68-.71.19-.27.33-.57.42-.89.09-.32.14-.66.14-1.01 0-.37-.08-.73-.25-1.06-.17-.33-.42-.61-.73-.83-.31-.22-.68-.38-1.09-.46-.41-.08-.84-.08-1.24 0-.41.08-.78.24-1.1.46.02.02.04.04.06.06.18.18.31.4.39.64.08.24.12.5.12.76 0 .58-.23 1.14-.64 1.55-.41.41-.97.64-1.55.64-.58 0-1.14-.23-1.55-.64-.41-.41-.64-.97-.64-1.55 0-.58.23-1.14.64-1.55.34-.34.76-.53 1.21-.59-.05-.08-.11-.16-.18-.23-.31-.38-.72-.66-1.19-.83-.47-.17-.97-.25-1.48-.24z"/>
-                            </svg>
+                        <a href="https://wa.me/79181328299" target="_blank" title="WhatsApp">
+                            <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-5.46-4.45-9.91-9.91-9.91zm0 2.09c4.33 0 7.82 3.49 7.82 7.82 0 4.33-3.49 7.82-7.82 7.82-1.44 0-2.83-.39-4.03-1.12l-.28-.17-3.11.82.83-3.04-.18-.29a7.68 7.68 0 0 1-1.17-4.03c0-4.33 3.49-7.82 7.82-7.82zm-.82 2.99h-.01c-.3 0-.6.05-.87.14-.29.1-.56.25-.8.44-.23.19-.42.41-.57.66-.33.52-.5 1.12-.49 1.73 0 .33.06.66.18.97.11.3.27.58.47.84.2.25.42.47.65.66.23.19.46.35.69.48.24.13.48.23.72.3.24.07.49.11.73.11.33 0 .66-.05.98-.16.31-.11.59-.27.85-.47.26-.2.49-.44.68-.71.19-.27.33-.57.42-.89.09-.32.14-.66.14-1.01 0-.37-.08-.73-.25-1.06-.17-.33-.42-.61-.73-.83-.31-.22-.68-.38-1.09-.46-.41-.08-.84-.08-1.24 0-.41.08-.78.24-1.1.46.02.02.04.04.06.06.18.18.31.4.39.64.08.24.12.5.12.76 0 .58-.23 1.14-.64 1.55-.41.41-.97.64-1.55.64-.58 0-1.14-.23-1.55-.64-.41-.41-.64-.97-.64-1.55 0-.58.23-1.14.64-1.55.34-.34.76-.53 1.21-.59-.05-.08-.11-.16-.18-.23-.31-.38-.72-.66-1.19-.83-.47-.17-.97-.25-1.48-.24z"/></svg>
                         </a>
-                        <a href="https://t.me/+79181328299" target="_blank" title="Telegram" aria-label="Telegram">
-                            <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
-                                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.66-.35-1.02.22-1.61.15-.15 2.71-2.48 2.76-2.69.01-.03.01-.14-.09-.2-.1-.06-.25-.04-.36-.02-.15.02-2.55 1.62-3.2 2.03-.22.14-.44.2-.64.2-.21 0-.42-.05-.62-.14-.44-.2-.96-.42-1.24-.58-.32-.18-.68-.54-.01-.87.99-.55 4.29-2.86 5.95-3.91.68-.43 2.35-1.09 2.35-.77z"/>
-                            </svg>
+                        <a href="https://t.me/+79181328299" target="_blank" title="Telegram">
+                            <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.66-.35-1.02.22-1.61.15-.15 2.71-2.48 2.76-2.69.01-.03.01-.14-.09-.2-.1-.06-.25-.04-.36-.02-.15.02-2.55 1.62-3.2 2.03-.22.14-.44.2-.64.2-.21 0-.42-.05-.62-.14-.44-.2-.96-.42-1.24-.58-.32-.18-.68-.54-.01-.87.99-.55 4.29-2.86 5.95-3.91.68-.43 2.35-1.09 2.35-.77z"/></svg>
                         </a>
                     </div>
                     <div style="margin-top: 1.5rem;">
@@ -1531,42 +1376,28 @@
                     </div>
                 </div>
 
-                <div class="contact-form reveal">
+                <div class="contact-card reveal">
                     <h3>Заказать замер</h3>
                     <form id="orderForm">
                         <div class="form-group">
                             <label for="name">Ваше имя</label>
-                            <input type="text" id="name" name="name" required placeholder="Иванов Иван">
+                            <input type="text" id="name" required placeholder="Иван">
                         </div>
                         <div class="form-group">
                             <label for="phone">Номер телефона</label>
-                            <input type="tel" id="phone" name="phone" required placeholder="+7 (___) ___-__-__">
+                            <input type="tel" id="phone" required placeholder="+7 (___) ___-__-__">
                         </div>
                         <div class="form-group">
-                            <label for="message">Комментарий или параметры потолка</label>
-                            <textarea id="message" name="message" placeholder="Укажите удобное время для звонка или детали заказа"></textarea>
+                            <label for="message">Комментарий или расчёт</label>
+                            <textarea id="message" placeholder="Укажите удобное время или параметры потолка"></textarea>
                         </div>
                         <button type="submit" class="btn" style="width: 100%;">Отправить заявку</button>
-                        <div class="form-success" id="formSuccess"></div>
+                        <div class="form-ok" id="formOk"></div>
                     </form>
                 </div>
             </div>
         </div>
     </section>
-
-    <!-- Плавающий виджет быстрой связи -->
-    <div class="floating-contact">
-        <div class="floating-menu" id="floatingMenu">
-            <a href="tel:+79181171171" class="floating-item">📞 Позвонить: +7 (918) 117-11-71</a>
-            <a href="https://wa.me/79181328299" target="_blank" class="floating-item">💬 Написать в WhatsApp</a>
-            <a href="https://t.me/+79181328299" target="_blank" class="floating-item">✈️ Написать в Telegram</a>
-        </div>
-        <button class="floating-btn" id="floatingToggle" aria-label="Быстрая связь" title="Связаться с нами">
-            <svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor">
-                <path d="M20 15.5c-1.25 0-2.45-.2-3.57-.57-.35-.11-.74-.03-1.02.24l-2.2 2.2c-2.83-1.44-5.15-3.75-6.59-6.59l2.2-2.21c.28-.26.36-.65.25-1C8.7 6.45 8.5 5.25 8.5 4c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1 0 9.39 7.61 17 17 17 .55 0 1-.45 1-1v-3.5c0-.55-.45-1-1-1z"/>
-            </svg>
-        </button>
-    </div>
 
     <footer>
         <div class="container">
@@ -1576,284 +1407,299 @@
 
     <script>
         document.addEventListener('DOMContentLoaded', () => {
-            // 1. Световой след за курсором
-            const cursorGlow = document.getElementById('cursorGlow');
-            document.addEventListener('mousemove', (e) => {
-                cursorGlow.style.left = e.clientX + 'px';
-                cursorGlow.style.top = e.clientY + 'px';
-            });
-
-            // 2. Canvas: плавающие золотые частицы в Hero
-            const canvas = document.getElementById('heroParticles');
-            const ctx = canvas.getContext('2d');
-            let particles = [];
-
-            function resizeCanvas() {
-                canvas.width = canvas.offsetWidth;
-                canvas.height = canvas.offsetHeight;
-            }
-            window.addEventListener('resize', resizeCanvas);
-            resizeCanvas();
-
-            for (let i = 0; i < 42; i++) {
-                particles.push({
-                    x: Math.random() * canvas.width,
-                    y: Math.random() * canvas.height,
-                    r: Math.random() * 2.2 + 0.6,
-                    dx: (Math.random() - 0.5) * 0.35,
-                    dy: -Math.random() * 0.45 - 0.15,
-                    alpha: Math.random() * 0.6 + 0.2
-                });
-            }
-
-            function animateParticles() {
-                ctx.clearRect(0, 0, canvas.width, canvas.height);
-                particles.forEach(p => {
-                    p.x += p.dx;
-                    p.y += p.dy;
-                    if (p.y < 0) { p.y = canvas.height; p.x = Math.random() * canvas.width; }
-                    if (p.x < 0 || p.x > canvas.width) p.dx *= -1;
-
-                    ctx.beginPath();
-                    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-                    ctx.fillStyle = `rgba(255, 215, 0, ${p.alpha})`;
-                    ctx.fill();
-                });
-                requestAnimationFrame(animateParticles);
-            }
-            animateParticles();
-
-            // 3. Липкая шапка, прогресс и подсветка активного пункта меню
-            const navbar = document.getElementById('navbar');
+            /* =========================================================
+               1. ДВИЖОК ТЕПЛОВОЙ ПУШКИ И ЖИВОГО ОГНЯ ПРИ СКРОЛЛЕ
+               ========================================================= */
+            const heatgunRig = document.getElementById('heatgunRig');
+            const heatgunTemp = document.getElementById('heatgunTemp');
+            const flameCanvas = document.getElementById('flameCanvas');
+            const fCtx = flameCanvas.getContext('2d');
             const scrollProgress = document.getElementById('scrollProgress');
-            const sections = document.querySelectorAll('header[id], section[id]');
-            const navAnchors = document.querySelectorAll('.nav-links a');
+            const navbar = document.getElementById('navbar');
+
+            let scrollBoost = 1; // Усиление пламени при активном скролле
+            let lastScrollY = window.scrollY;
 
             window.addEventListener('scroll', () => {
-                navbar.classList.toggle('scrolled', window.scrollY > 50);
+                const currentY = window.scrollY;
+                const delta = Math.abs(currentY - lastScrollY);
+                lastScrollY = currentY;
 
-                const winScroll = document.documentElement.scrollTop;
-                const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
-                scrollProgress.style.width = ((winScroll / height) * 100) + '%';
+                // Разжигаем факел сильнее при прокрутке
+                scrollBoost = Math.min(2.4, 1 + delta * 0.045);
 
-                let currentId = '';
-                sections.forEach(sec => {
-                    const top = sec.offsetTop - 160;
-                    if (window.scrollY >= top) currentId = sec.getAttribute('id');
-                });
-                navAnchors.forEach(a => {
-                    a.classList.toggle('active-link', a.getAttribute('href') === '#' + currentId);
-                });
+                const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+                const ratio = maxScroll > 0 ? Math.min(1, Math.max(0, currentY / maxScroll)) : 0;
+
+                // Двигаем пушку сверху вниз по рельсе
+                heatgunRig.style.top = (ratio * 84) + '%';
+                scrollProgress.style.width = (ratio * 100) + '%';
+                navbar.classList.toggle('scrolled', currentY > 50);
+
+                // Меняем индикатор прогрева полотна рядом с пушкой
+                const temp = Math.round(45 + ratio * 25);
+                heatgunTemp.textContent = `${temp}°C • ${ratio > 0.85 ? 'ГОТОВО!' : 'НАТЯЖКА'}`;
             });
 
-            // 4. Мобильное меню
-            const burger = document.getElementById('burger');
-            const navLinks = document.getElementById('navLinks');
-            burger.addEventListener('click', () => {
-                navLinks.classList.toggle('nav-active');
-                burger.classList.toggle('toggle');
-            });
-            navAnchors.forEach(link => link.addEventListener('click', () => {
-                navLinks.classList.remove('nav-active');
-                burger.classList.remove('toggle');
-            }));
-
-            // 5. Плавное появление при скролле
-            const revealObserver = new IntersectionObserver((entries) => {
-                entries.forEach(entry => {
-                    if (entry.isIntersecting) entry.target.classList.add('active');
+            // Генерация частиц огня и искр из сопла пушки
+            const flames = [];
+            function spawnFlameParticle() {
+                flames.push({
+                    x: 37 + (Math.random() - 0.5) * 18,
+                    y: 12,
+                    vx: (Math.random() - 0.5) * 1.1,
+                    vy: (1.6 + Math.random() * 2.2) * scrollBoost,
+                    size: 6 + Math.random() * 7 * Math.min(scrollBoost, 1.5),
+                    life: 1,
+                    decay: 0.025 + Math.random() * 0.02
                 });
-            }, { threshold: 0.12 });
-            document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+            }
 
-            // 6. 3D-наклон карточек услуг (Tilt)
-            document.querySelectorAll('.tilt-card').forEach(card => {
-                card.addEventListener('mousemove', (e) => {
-                    const rect = card.getBoundingClientRect();
-                    const x = e.clientX - rect.left;
-                    const y = e.clientY - rect.top;
-                    const rotateX = ((y / rect.height) - 0.5) * -10;
-                    const rotateY = ((x / rect.width) - 0.5) * 10;
-                    card.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-6px)`;
-                });
-                card.addEventListener('mouseleave', () => {
-                    card.style.transform = 'rotateX(0deg) rotateY(0deg) translateY(0)';
-                });
-            });
+            function renderFlame() {
+                fCtx.clearRect(0, 0, flameCanvas.width, flameCanvas.height);
+                fCtx.globalCompositeOperation = 'lighter';
 
-            // 7. Анимация счётчиков
-            document.querySelectorAll('.counter').forEach(counter => {
-                const target = +counter.getAttribute('data-target');
-                const stepTime = Math.max(Math.floor(1400 / target), 22);
-                let current = 0;
-                const timer = setInterval(() => {
-                    current += Math.ceil(target / (1400 / stepTime));
-                    if (current >= target) {
-                        counter.textContent = target;
-                        clearInterval(timer);
-                    } else {
-                        counter.textContent = current;
+                const count = Math.ceil(3 * scrollBoost);
+                for (let i = 0; i < count; i++) spawnFlameParticle();
+
+                for (let i = flames.length - 1; i >= 0; i--) {
+                    const p = flames[i];
+                    p.x += p.vx + Math.sin(p.y * 0.15) * 0.4;
+                    p.y += p.vy;
+                    p.size *= 0.96;
+                    p.life -= p.decay;
+
+                    if (p.life <= 0 || p.size < 0.8) {
+                        flames.splice(i, 1);
+                        continue;
                     }
-                }, stepTime);
-            });
 
-            // 8. Интерактивный 3D-конструктор потолка
-            let selectedPrice = 450;
-            let selectedType = 'matte';
-            let selectedTypeName = 'Матовый';
-            const ceilingPlane = document.getElementById('ceilingPlane');
-            const roomLabel = document.getElementById('roomLabel');
-            const areaRange = document.getElementById('areaRange');
-            const lightsRange = document.getElementById('lightsRange');
-            const contourToggle = document.getElementById('contourToggle');
-            const areaVal = document.getElementById('areaVal');
-            const lightsVal = document.getElementById('lightsVal');
-            const totalPriceEl = document.getElementById('totalPrice');
+                    const grad = fCtx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.size);
+                    if (p.life > 0.65) {
+                        grad.addColorStop(0, `rgba(255, 255, 220, ${p.life})`);
+                        grad.addColorStop(0.5, `rgba(255, 200, 0, ${p.life * 0.9})`);
+                        grad.addColorStop(1, 'rgba(255, 100, 0, 0)');
+                    } else {
+                        grad.addColorStop(0, `rgba(255, 130, 0, ${p.life})`);
+                        grad.addColorStop(0.6, `rgba(255, 50, 0, ${p.life * 0.7})`);
+                        grad.addColorStop(1, 'rgba(180, 20, 0, 0)');
+                    }
 
-            function renderPreview() {
-                const area = +areaRange.value;
-                const lights = +lightsRange.value;
-                const hasContour = contourToggle.checked;
-
-                areaVal.textContent = area + ' м²';
-                lightsVal.textContent = lights + ' шт.';
-
-                ceilingPlane.className = `ceiling-plane ${selectedType}${hasContour ? ' contour-on' : ''}`;
-                ceilingPlane.innerHTML = '';
-                const visualLamps = Math.min(lights, 16);
-                for (let i = 0; i < visualLamps; i++) {
-                    const lamp = document.createElement('div');
-                    lamp.className = 'spot-lamp';
-                    ceilingPlane.appendChild(lamp);
+                    fCtx.beginPath();
+                    fCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                    fCtx.fillStyle = grad;
+                    fCtx.fill();
                 }
 
-                const perimeter = Math.round(Math.sqrt(area) * 4);
-                const total = area * selectedPrice + lights * 400 + (hasContour ? perimeter * 350 : 0);
-                totalPriceEl.textContent = total.toLocaleString('ru-RU') + ' ₽';
-                roomLabel.textContent = `Полотно: ${selectedTypeName} • Светильников: ${lights} • Парящий контур: ${hasContour ? 'Вкл' : 'Выкл'}`;
+                // Плавное затухание форсажа после остановки скролла
+                scrollBoost = Math.max(1, scrollBoost * 0.94);
+                requestAnimationFrame(renderFlame);
+            }
+            renderFlame();
+
+            /* =========================================================
+               2. ЗОЛОТЫЕ ИСКРЫ В HERO
+               ========================================================= */
+            const sparksCanvas = document.getElementById('sparksCanvas');
+            const sCtx = sparksCanvas.getContext('2d');
+            function resizeSparks() {
+                sparksCanvas.width = sparksCanvas.offsetWidth;
+                sparksCanvas.height = sparksCanvas.offsetHeight;
+            }
+            window.addEventListener('resize', resizeSparks);
+            resizeSparks();
+
+            const sparks = Array.from({ length: 48 }, () => ({
+                x: Math.random() * sparksCanvas.width,
+                y: Math.random() * sparksCanvas.height,
+                r: Math.random() * 2.4 + 0.7,
+                vx: (Math.random() - 0.5) * 0.5,
+                vy: -Math.random() * 0.6 - 0.2,
+                a: Math.random() * 0.7 + 0.2
+            }));
+
+            function animateSparks() {
+                sCtx.clearRect(0, 0, sparksCanvas.width, sparksCanvas.height);
+                sparks.forEach(s => {
+                    s.x += s.vx;
+                    s.y += s.vy;
+                    if (s.y < 0) { s.y = sparksCanvas.height; s.x = Math.random() * sparksCanvas.width; }
+                    sCtx.beginPath();
+                    sCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+                    sCtx.fillStyle = `rgba(255, 215, 0, ${s.a})`;
+                    sCtx.fill();
+                });
+                requestAnimationFrame(animateSparks);
+            }
+            animateSparks();
+
+            /* =========================================================
+               3. ПОЯВЛЕНИЕ БЛОКОВ, СЧЁТЧИКИ И 3D-НАКЛОН КАРТОЧЕК
+               ========================================================= */
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('active'); });
+            }, { threshold: 0.12 });
+            document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+            document.querySelectorAll('.tilt-card').forEach(card => {
+                card.addEventListener('mousemove', (e) => {
+                    const r = card.getBoundingClientRect();
+                    const rx = (((e.clientY - r.top) / r.height) - 0.5) * -12;
+                    const ry = (((e.clientX - r.left) / r.width) - 0.5) * 12;
+                    card.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg) translateY(-8px)`;
+                });
+                card.addEventListener('mouseleave', () => {
+                    card.style.transform = 'rotateX(0) rotateY(0) translateY(0)';
+                });
+            });
+
+            document.querySelectorAll('.counter').forEach(c => {
+                const target = +c.dataset.target;
+                let val = 0;
+                const step = Math.max(1, Math.ceil(target / 45));
+                const t = setInterval(() => {
+                    val += step;
+                    if (val >= target) { c.textContent = target; clearInterval(t); }
+                    else c.textContent = val;
+                }, 30);
+            });
+
+            /* =========================================================
+               4. ЖИВОЙ 3D-КОНСТРУКТОР ПОТОЛКА
+               ========================================================= */
+            let rate = 450, typeCode = 'matte', typeTitle = 'Матовое';
+            const ceilingPlane = document.getElementById('ceilingPlane');
+            const stageHud = document.getElementById('stageHud');
+            const areaInput = document.getElementById('areaInput');
+            const lightsInput = document.getElementById('lightsInput');
+            const ledToggle = document.getElementById('ledToggle');
+            const areaTxt = document.getElementById('areaTxt');
+            const lightsTxt = document.getElementById('lightsTxt');
+            const priceOutput = document.getElementById('priceOutput');
+
+            function updateRoom() {
+                const area = +areaInput.value;
+                const lights = +lightsInput.value;
+                const ledOn = ledToggle.checked;
+
+                areaTxt.textContent = `${area} м²`;
+                lightsTxt.textContent = `${lights} шт.`;
+
+                ceilingPlane.className = `ceiling-canvas-plane ${typeCode}${ledOn ? ' led-active' : ''}`;
+                ceilingPlane.innerHTML = '';
+                for (let i = 0; i < Math.min(lights, 16); i++) {
+                    const d = document.createElement('div');
+                    d.className = 'lamp-dot';
+                    ceilingPlane.appendChild(d);
+                }
+
+                const perim = Math.round(Math.sqrt(area) * 4);
+                const sum = area * rate + lights * 400 + (ledOn ? perim * 350 : 0);
+                priceOutput.textContent = sum.toLocaleString('ru-RU') + ' ₽';
+                stageHud.innerHTML = `<span>Полотно: <strong>${typeTitle}</strong></span><span>Светильников: <strong>${lights} шт.</strong></span><span>Парящий контур: <strong>${ledOn ? 'Вкл' : 'Выкл'}</strong></span>`;
             }
 
-            document.querySelectorAll('.type-btn[data-type]').forEach(btn => {
+            document.querySelectorAll('.opt-btn[data-type]').forEach(btn => {
                 btn.addEventListener('click', () => {
-                    document.querySelectorAll('.type-btn[data-type]').forEach(b => b.classList.remove('active'));
+                    document.querySelectorAll('.opt-btn[data-type]').forEach(b => b.classList.remove('active'));
                     btn.classList.add('active');
-                    selectedType = btn.getAttribute('data-type');
-                    selectedPrice = +btn.getAttribute('data-price');
-                    selectedTypeName = btn.textContent;
-                    renderPreview();
+                    typeCode = btn.dataset.type;
+                    rate = +btn.dataset.price;
+                    typeTitle = btn.textContent;
+                    updateRoom();
                 });
             });
 
-            document.querySelectorAll('.light-btn').forEach(btn => {
+            document.querySelectorAll('.led-btn').forEach(btn => {
                 btn.addEventListener('click', () => {
-                    document.querySelectorAll('.light-btn').forEach(b => b.classList.remove('active'));
+                    document.querySelectorAll('.led-btn').forEach(b => b.classList.remove('active'));
                     btn.classList.add('active');
-                    ceilingPlane.style.setProperty('--led-color', btn.getAttribute('data-led'));
-                    ceilingPlane.style.setProperty('--led-solid', btn.getAttribute('data-solid'));
+                    ceilingPlane.style.setProperty('--led-glow', btn.dataset.glow);
+                    ceilingPlane.style.setProperty('--led-solid', btn.dataset.solid);
                 });
             });
 
-            document.querySelectorAll('[data-calc-type]').forEach(link => {
-                link.addEventListener('click', () => {
-                    const targetBtn = document.querySelector(`.type-btn[data-type="${link.getAttribute('data-calc-type')}"]`);
-                    if (targetBtn) targetBtn.click();
+            document.querySelectorAll('[data-pick]').forEach(a => {
+                a.addEventListener('click', () => {
+                    const target = document.querySelector(`.opt-btn[data-type="${a.dataset.pick}"]`);
+                    if (target) target.click();
                 });
             });
 
-            areaRange.addEventListener('input', renderPreview);
-            lightsRange.addEventListener('input', renderPreview);
-            contourToggle.addEventListener('change', renderPreview);
-            renderPreview();
+            areaInput.addEventListener('input', updateRoom);
+            lightsInput.addEventListener('input', updateRoom);
+            ledToggle.addEventListener('change', updateRoom);
+            updateRoom();
 
-            document.getElementById('applyCalcBtn').addEventListener('click', () => {
+            document.getElementById('sendCalcBtn').addEventListener('click', () => {
                 document.getElementById('message').value =
-                    `Расчёт из конструктора: ${selectedTypeName} потолок, ${areaRange.value} м², светильников: ${lightsRange.value} шт., парящий контур: ${contourToggle.checked ? 'да' : 'нет'}. Ориентировочно: ${totalPriceEl.textContent}.`;
+                    `Расчёт из конструктора: ${typeTitle} полотно, ${areaInput.value} м², светильников: ${lightsInput.value} шт., парящая подсветка: ${ledToggle.checked ? 'да' : 'нет'}. Ориентировочно: ${priceOutput.textContent}.`;
                 document.getElementById('contacts').scrollIntoView({ behavior: 'smooth' });
-                document.getElementById('name').focus();
             });
 
-            // 9. Слайдер сравнения ДО / ПОСЛЕ
-            const baContainer = document.getElementById('baContainer');
-            const baBeforeWrap = document.getElementById('baBeforeWrap');
-            const baBeforeImg = document.getElementById('baBeforeImg');
-            const baHandle = document.getElementById('baHandle');
+            /* =========================================================
+               5. СЛАЙДЕР «ДО / ПОСЛЕ», ЛАЙТБОКС, FAQ И ФОРМА
+               ========================================================= */
+            const baBox = document.getElementById('baBox');
+            const baLayer = document.getElementById('baLayer');
+            const baImgBefore = document.getElementById('baImgBefore');
+            const baKnob = document.getElementById('baKnob');
+            const syncBA = () => { baImgBefore.style.width = baBox.offsetWidth + 'px'; };
+            window.addEventListener('resize', syncBA);
+            syncBA();
 
-            function syncBeforeImgWidth() {
-                baBeforeImg.style.width = baContainer.offsetWidth + 'px';
-            }
-            window.addEventListener('resize', syncBeforeImgWidth);
-            syncBeforeImgWidth();
+            const slideBA = (x) => {
+                const r = baBox.getBoundingClientRect();
+                const pct = Math.max(5, Math.min(95, ((x - r.left) / r.width) * 100));
+                baLayer.style.width = pct + '%';
+                baKnob.style.left = pct + '%';
+            };
+            baBox.addEventListener('mousemove', e => slideBA(e.clientX));
+            baBox.addEventListener('touchmove', e => slideBA(e.touches[0].clientX), { passive: true });
 
-            function moveSlider(clientX) {
-                const rect = baContainer.getBoundingClientRect();
-                let pos = ((clientX - rect.left) / rect.width) * 100;
-                pos = Math.max(5, Math.min(95, pos));
-                baBeforeWrap.style.width = pos + '%';
-                baHandle.style.left = pos + '%';
-            }
-
-            baContainer.addEventListener('mousemove', (e) => moveSlider(e.clientX));
-            baContainer.addEventListener('touchmove', (e) => moveSlider(e.touches[0].clientX), { passive: true });
-
-            // 10. Лайтбокс
-            const portfolioItems = document.querySelectorAll('.portfolio-item img');
+            // Лайтбокс
+            const imgs = document.querySelectorAll('.portfolio-item img');
             const lightbox = document.getElementById('lightbox');
             const lbImg = document.getElementById('lbImg');
-            let currentImgIndex = 0;
-
-            portfolioItems.forEach((img, idx) => {
-                img.parentElement.addEventListener('click', () => {
-                    currentImgIndex = idx;
-                    lbImg.src = img.src;
-                    lightbox.classList.add('open');
-                });
-            });
-
+            let idx = 0;
+            imgs.forEach((im, i) => im.parentElement.addEventListener('click', () => {
+                idx = i; lbImg.src = im.src; lightbox.classList.add('open');
+            }));
             document.getElementById('lbClose').addEventListener('click', () => lightbox.classList.remove('open'));
-            lightbox.addEventListener('click', (e) => { if (e.target === lightbox) lightbox.classList.remove('open'); });
             document.getElementById('lbPrev').addEventListener('click', () => {
-                currentImgIndex = (currentImgIndex - 1 + portfolioItems.length) % portfolioItems.length;
-                lbImg.src = portfolioItems[currentImgIndex].src;
+                idx = (idx - 1 + imgs.length) % imgs.length; lbImg.src = imgs[idx].src;
             });
             document.getElementById('lbNext').addEventListener('click', () => {
-                currentImgIndex = (currentImgIndex + 1) % portfolioItems.length;
-                lbImg.src = portfolioItems[currentImgIndex].src;
+                idx = (idx + 1) % imgs.length; lbImg.src = imgs[idx].src;
             });
 
-            // 11. FAQ аккордеон
-            document.querySelectorAll('.faq-question').forEach(q => {
-                q.addEventListener('click', () => {
-                    const item = q.parentElement;
-                    const isOpen = item.classList.contains('open');
-                    document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('open'));
-                    if (!isOpen) item.classList.add('open');
-                });
+            // FAQ
+            document.querySelectorAll('.faq-q').forEach(q => {
+                q.addEventListener('click', () => q.parentElement.classList.toggle('open'));
             });
 
-            // 12. Маска телефона и отправка заявки
-            const phoneInput = document.getElementById('phone');
-            phoneInput.addEventListener('input', (e) => {
+            // Мобильное меню
+            const burger = document.getElementById('burger');
+            const navLinks = document.getElementById('navLinks');
+            burger.addEventListener('click', () => navLinks.classList.toggle('open'));
+
+            // Маска телефона и форма
+            const phone = document.getElementById('phone');
+            phone.addEventListener('input', e => {
                 let x = e.target.value.replace(/\D/g, '').match(/(\d{0,1})(\d{0,3})(\d{0,3})(\d{0,2})(\d{0,2})/);
                 if (!x[1]) { e.target.value = ''; return; }
                 e.target.value = '+7' + (x[2] ? ' (' + x[2] : '') + (x[3] ? ') ' + x[3] : '') + (x[4] ? '-' + x[4] : '') + (x[5] ? '-' + x[5] : '');
             });
 
-            document.getElementById('orderForm').addEventListener('submit', (e) => {
+            document.getElementById('orderForm').addEventListener('submit', e => {
                 e.preventDefault();
                 const name = document.getElementById('name').value.trim();
-                const phone = document.getElementById('phone').value.trim();
-                const comment = document.getElementById('message').value.trim();
-                const formSuccess = document.getElementById('formSuccess');
-
-                formSuccess.style.display = 'block';
-                formSuccess.innerHTML = `Спасибо, <strong>${name}</strong>! Заявка принята, перезвоним на <strong>${phone}</strong>.<br>
-                <a href="https://wa.me/79181328299?text=${encodeURIComponent(`Здравствуйте! Меня зовут ${name} (${phone}). ${comment}`)}" target="_blank" style="color:#ffd700; text-decoration:underline; display:inline-block; margin-top:6px;">Отправить дубликат сразу в WhatsApp &rarr;</a>`;
+                const tel = phone.value.trim();
+                const msg = document.getElementById('message').value.trim();
+                const ok = document.getElementById('formOk');
+                ok.style.display = 'block';
+                ok.innerHTML = `Спасибо, <strong>${name}</strong>! Заявка принята.<br><a href="https://wa.me/79181328299?text=${encodeURIComponent(`Здравствуйте! Меня зовут ${name} (${tel}). ${msg}`)}" target="_blank" style="color:#ffd700;text-decoration:underline;">Дублировать в WhatsApp &rarr;</a>`;
                 e.target.reset();
-            });
-
-            // 13. Плавающий виджет
-            document.getElementById('floatingToggle').addEventListener('click', () => {
-                document.getElementById('floatingMenu').classList.toggle('show');
             });
         });
     </script>

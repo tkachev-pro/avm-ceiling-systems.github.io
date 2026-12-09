@@ -8,44 +8,67 @@
     <title>Натяжные потолки в Краснодаре | AVM Ceiling Systems | Монтаж под ключ</title>
     <meta name="yandex-verification" content="345676d17b3e9347" />
     <style>
-        /* Сброс стилей */
+        /* Сброс и базовые настройки */
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
-            font-family: 'Arial', sans-serif;
+            font-family: 'Segoe UI', 'Arial', sans-serif;
+        }
+
+        html {
+            scroll-behavior: smooth;
         }
 
         body {
             line-height: 1.6;
             color: #e0e0e0;
             background-color: #121212;
+            overflow-x: hidden;
         }
 
-        /* Анимации */
-        @keyframes fadeInUp {
-            from {
-                opacity: 0;
-                transform: translateY(20px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
+        /* Полоса прогресса чтения сверху */
+        .scroll-progress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #ffb300, #ffd700, #fff3a1);
+            width: 0%;
+            z-index: 1001;
+            transition: width 0.1s ease-out;
         }
 
-        .fade-in {
-            animation: fadeInUp 0.8s ease-out forwards;
+        /* Анимации появления при скролле */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.7s ease-out, transform 0.7s ease-out;
         }
 
-        /* Хедер */
-        header {
-            background: linear-gradient(rgba(0, 0, 0, 0.8), rgba(0, 0, 0, 0.8)), url('https://images.unsplash.com/photo-1586023492125-27b2c045efd7?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80');
-            background-size: cover;
-            background-position: center;
-            color: white;
-            padding: 2rem 0;
-            text-align: center;
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Липкая стеклянная навигация */
+        .navbar-wrapper {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 1000;
+            transition: all 0.35s ease;
+            padding: 1rem 0;
+        }
+
+        .navbar-wrapper.scrolled {
+            background: rgba(18, 18, 18, 0.88);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            padding: 0.7rem 0;
+            border-bottom: 1px solid rgba(255, 215, 0, 0.2);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.6);
         }
 
         .container {
@@ -58,82 +81,239 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 1rem 0;
         }
 
         .logo {
-            font-size: 1.8rem;
-            font-weight: bold;
+            font-size: 1.7rem;
+            font-weight: 800;
             color: #ffd700;
-            text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+            text-decoration: none;
+            letter-spacing: 0.5px;
+            text-shadow: 0 0 15px rgba(255, 215, 0, 0.4);
+            transition: transform 0.3s;
+        }
+
+        .logo:hover {
+            transform: scale(1.03);
         }
 
         .nav-links {
             display: flex;
             list-style: none;
+            align-items: center;
         }
 
         .nav-links li {
-            margin-left: 2rem;
+            margin-left: 1.8rem;
         }
 
         .nav-links a {
-            color: white;
+            color: #ffffff;
             text-decoration: none;
             font-weight: 500;
+            position: relative;
+            padding-bottom: 4px;
             transition: color 0.3s;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: #ffd700;
+            transition: width 0.3s ease;
         }
 
         .nav-links a:hover {
             color: #ffd700;
         }
 
-        .hero {
-            padding: 4rem 0;
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        /* Бургер-кнопка для мобильных */
+        .burger {
+            display: none;
+            flex-direction: column;
+            cursor: pointer;
+            gap: 5px;
+            z-index: 1002;
+        }
+
+        .burger span {
+            width: 26px;
+            height: 2.5px;
+            background: #ffd700;
+            border-radius: 2px;
+            transition: all 0.3s ease;
+        }
+
+        .burger.toggle span:nth-child(1) {
+            transform: rotate(45deg) translate(5px, 5px);
+        }
+        .burger.toggle span:nth-child(2) {
+            opacity: 0;
+        }
+        .burger.toggle span:nth-child(3) {
+            transform: rotate(-45deg) translate(6px, -6px);
+        }
+
+        /* Хедер / Hero */
+        header {
+            position: relative;
+            min-height: 92vh;
+            display: flex;
+            align-items: center;
+            background: linear-gradient(rgba(10, 10, 10, 0.78), rgba(18, 18, 18, 0.92)),
+                        url('https://images.unsplash.com/photo-1586023492125-27b2c045efd7?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            color: white;
+            padding: 7rem 0 4rem;
             text-align: center;
         }
 
+        .hero {
+            max-width: 850px;
+            margin: 0 auto;
+        }
+
+        .hero-badge {
+            display: inline-block;
+            background: rgba(255, 215, 0, 0.12);
+            border: 1px solid rgba(255, 215, 0, 0.4);
+            color: #ffd700;
+            padding: 0.4rem 1rem;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            letter-spacing: 0.5px;
+        }
+
         .hero h1 {
-            font-size: 2.5rem;
-            margin-bottom: 1rem;
+            font-size: 2.8rem;
+            line-height: 1.2;
+            margin-bottom: 1.2rem;
             color: white;
         }
 
         .hero p {
-            font-size: 1.2rem;
-            margin-bottom: 2rem;
-            color: #e0e0e0;
+            font-size: 1.15rem;
+            margin-bottom: 2.2rem;
+            color: #d4d4d4;
         }
 
+        .hero-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        /* Кнопки с бликом */
         .btn {
+            position: relative;
+            overflow: hidden;
             display: inline-block;
             background: linear-gradient(145deg, #ffd700, #ffb300);
             color: #121212;
-            padding: 0.8rem 1.5rem;
-            border-radius: 5px;
+            padding: 0.9rem 1.8rem;
+            border-radius: 6px;
             text-decoration: none;
-            font-weight: bold;
-            transition: all 0.3s;
+            font-weight: 700;
+            border: none;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s ease;
             box-shadow: 0 4px 15px rgba(255, 215, 0, 0.3);
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 50%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+            transform: skewX(-25deg);
+            transition: left 0.6s ease;
+        }
+
+        .btn:hover::before {
+            left: 150%;
         }
 
         .btn:hover {
             background: linear-gradient(145deg, #ffed4e, #ffd700);
-            transform: translateY(-2px);
-            box-shadow: 0 6px 20px rgba(255, 215, 0, 0.4);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(255, 215, 0, 0.45);
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: #ffd700;
+            border: 1.5px solid #ffd700;
+            box-shadow: none;
+        }
+
+        .btn-outline:hover {
+            background: rgba(255, 215, 0, 0.12);
+            color: #fff;
+            box-shadow: 0 4px 15px rgba(255, 215, 0, 0.2);
+        }
+
+        /* Плашка преимуществ со счётчиками */
+        .stats-bar {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 1.5rem;
+            margin-top: 3.5rem;
+            padding-top: 2.5rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.12);
+        }
+
+        .stat-item h3 {
+            font-size: 2rem;
+            color: #ffd700;
+            margin-bottom: 0.2rem;
+        }
+
+        .stat-item p {
+            font-size: 0.95rem;
+            color: #bdbdbd;
+            margin: 0;
+        }
+
+        /* Заголовки секций */
+        section h2 {
+            text-align: center;
+            margin-bottom: 2.5rem;
+            font-size: 2.1rem;
+            color: white;
+            position: relative;
+        }
+
+        section h2::after {
+            content: '';
+            display: block;
+            width: 60px;
+            height: 3px;
+            background: #ffd700;
+            margin: 0.8rem auto 0;
+            border-radius: 2px;
         }
 
         /* Услуги */
         .services {
-            padding: 4rem 0;
-            background: #1e1e1e;
-        }
-
-        .services h2 {
-            text-align: center;
-            margin-bottom: 2rem;
-            font-size: 2rem;
-            color: white;
+            padding: 5rem 0;
+            background: #1a1a1a;
         }
 
         .services-grid {
@@ -143,139 +323,462 @@
         }
 
         .service-card {
-            background: #2a2a2a;
-            border-radius: 8px;
+            background: #242424;
+            border-radius: 10px;
             overflow: hidden;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
-            transition: transform 0.3s, box-shadow 0.3s;
-            border: 1px solid #3a3a3a;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.35);
+            transition: transform 0.35s ease, box-shadow 0.35s ease, border-color 0.35s ease;
+            border: 1px solid #333;
+            display: flex;
+            flex-direction: column;
         }
 
         .service-card:hover {
             transform: translateY(-10px);
-            box-shadow: 0 8px 25px rgba(255, 215, 0, 0.2);
+            box-shadow: 0 12px 30px rgba(255, 215, 0, 0.18);
             border-color: #ffd700;
+        }
+
+        .service-img-wrap {
+            overflow: hidden;
+            height: 210px;
         }
 
         .service-card img {
             width: 100%;
-            height: 200px;
+            height: 100%;
             object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+
+        .service-card:hover img {
+            transform: scale(1.08);
         }
 
         .service-content {
-            padding: 1.5rem;
+            padding: 1.6rem;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
         }
 
         .service-content h3 {
-            margin-bottom: 0.5rem;
-            color: white;
+            margin-bottom: 0.6rem;
+            color: #ffd700;
+            font-size: 1.3rem;
         }
 
         .service-content p {
-            color: #e0e0e0;
+            color: #d4d4d4;
+            margin-bottom: 1.2rem;
         }
 
-        /* Портфолио */
-        .portfolio {
-            padding: 4rem 0;
+        .service-link {
+            color: #ffd700;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.95rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: gap 0.3s;
+        }
+
+        .service-link:hover {
+            gap: 12px;
+        }
+
+        /* Калькулятор стоимости */
+        .calculator-section {
+            padding: 5rem 0;
             background: #121212;
         }
 
-        .portfolio h2 {
+        .calc-box {
+            background: #1e1e1e;
+            border: 1px solid #383838;
+            border-radius: 12px;
+            padding: 2.5rem;
+            max-width: 850px;
+            margin: 0 auto;
+            box-shadow: 0 10px 35px rgba(0, 0, 0, 0.5);
+        }
+
+        .calc-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            align-items: center;
+        }
+
+        .calc-control {
+            margin-bottom: 1.5rem;
+        }
+
+        .calc-control label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.6rem;
+            font-weight: 600;
+            color: #fff;
+        }
+
+        .calc-control label span {
+            color: #ffd700;
+        }
+
+        .calc-types {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.6rem;
+        }
+
+        .type-btn {
+            background: #2a2a2a;
+            border: 1px solid #444;
+            color: #e0e0e0;
+            padding: 0.7rem 0.5rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.25s;
             text-align: center;
-            margin-bottom: 2rem;
-            font-size: 2rem;
-            color: white;
+        }
+
+        .type-btn.active, .type-btn:hover {
+            background: rgba(255, 215, 0, 0.15);
+            border-color: #ffd700;
+            color: #ffd700;
+        }
+
+        input[type="range"] {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 6px;
+            background: #333;
+            border-radius: 5px;
+            outline: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #ffd700;
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(255, 215, 0, 0.6);
+            transition: transform 0.2s;
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+        }
+
+        .calc-result {
+            background: #262626;
+            border: 1px solid rgba(255, 215, 0, 0.35);
+            border-radius: 10px;
+            padding: 2rem;
+            text-align: center;
+        }
+
+        .calc-result p {
+            color: #bdbdbd;
+            font-size: 0.95rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .calc-price {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: #ffd700;
+            margin: 0.5rem 0 1rem;
+        }
+
+        .calc-note {
+            font-size: 0.82rem !important;
+            color: #888 !important;
+            margin-bottom: 1.5rem !important;
+        }
+
+        /* Портфолио с лайтбоксом */
+        .portfolio {
+            padding: 5rem 0;
+            background: #1a1a1a;
         }
 
         .portfolio-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
             gap: 1.5rem;
         }
 
         .portfolio-item {
             position: relative;
             overflow: hidden;
-            border-radius: 8px;
+            border-radius: 10px;
             box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
-            border: 1px solid #3a3a3a;
-        }
-
-        .portfolio-item:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 8px 25px rgba(255, 215, 0, 0.2);
+            border: 1px solid #333;
+            cursor: pointer;
+            height: 220px;
         }
 
         .portfolio-item img {
             width: 100%;
-            height: 200px;
+            height: 100%;
             object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+
+        .portfolio-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(18, 18, 18, 0.65);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.35s ease;
+        }
+
+        .portfolio-overlay span {
+            color: #ffd700;
+            font-weight: 600;
+            border: 1px solid #ffd700;
+            padding: 0.45rem 1rem;
+            border-radius: 20px;
+            background: rgba(0, 0, 0, 0.5);
+            transform: translateY(10px);
+            transition: transform 0.35s ease;
+        }
+
+        .portfolio-item:hover img {
+            transform: scale(1.1);
+        }
+
+        .portfolio-item:hover .portfolio-overlay {
+            opacity: 1;
+        }
+
+        .portfolio-item:hover .portfolio-overlay span {
+            transform: translateY(0);
+        }
+
+        /* Модальное окно (Лайтбокс) */
+        .lightbox {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.92);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+
+        .lightbox.open {
+            display: flex;
+            animation: fadeIn 0.25s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .lightbox img {
+            max-width: 90%;
+            max-height: 85vh;
+            border-radius: 8px;
+            border: 2px solid #ffd700;
+            box-shadow: 0 0 40px rgba(0, 0, 0, 0.8);
+        }
+
+        .lightbox-close, .lightbox-prev, .lightbox-next {
+            position: absolute;
+            background: rgba(30, 30, 30, 0.8);
+            color: #ffd700;
+            border: 1px solid #ffd700;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            font-size: 1.4rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.25s;
+        }
+
+        .lightbox-close:hover, .lightbox-prev:hover, .lightbox-next:hover {
+            background: #ffd700;
+            color: #121212;
+        }
+
+        .lightbox-close { top: 25px; right: 25px; }
+        .lightbox-prev { left: 25px; }
+        .lightbox-next { right: 25px; }
+
+        /* FAQ Аккордеон */
+        .faq {
+            padding: 5rem 0;
+            background: #121212;
+        }
+
+        .faq-list {
+            max-width: 850px;
+            margin: 0 auto;
+        }
+
+        .faq-item {
+            background: #1e1e1e;
+            margin-bottom: 1rem;
+            border-radius: 8px;
+            border: 1px solid #333;
+            overflow: hidden;
+            transition: border-color 0.3s;
+        }
+
+        .faq-item.open {
+            border-color: #ffd700;
+        }
+
+        .faq-question {
+            padding: 1.3rem 1.5rem;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: #ffd700;
+            font-weight: 600;
+            font-size: 1.1rem;
+            user-select: none;
+        }
+
+        .faq-icon {
+            font-size: 1.4rem;
+            transition: transform 0.3s ease;
+        }
+
+        .faq-item.open .faq-icon {
+            transform: rotate(45deg);
+        }
+
+        .faq-answer {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.35s ease, padding 0.35s ease;
+            padding: 0 1.5rem;
+            color: #d4d4d4;
+        }
+
+        .faq-item.open .faq-answer {
+            max-height: 220px;
+            padding: 0 1.5rem 1.3rem;
+        }
+
+        /* Отзывы */
+        .reviews {
+            padding: 5rem 0;
+            background: #1a1a1a;
+        }
+
+        .reviews-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .review {
+            background: #242424;
+            padding: 1.8rem;
+            border-radius: 10px;
+            border: 1px solid #333;
+            transition: transform 0.3s, border-color 0.3s;
+        }
+
+        .review:hover {
+            transform: translateY(-5px);
+            border-color: rgba(255, 215, 0, 0.5);
+        }
+
+        .review-stars {
+            color: #ffd700;
+            margin-bottom: 0.6rem;
+            letter-spacing: 2px;
+        }
+
+        .review h3 {
+            color: #ffffff;
+            margin-bottom: 0.6rem;
+            font-size: 1.1rem;
+        }
+
+        .review p {
+            color: #d0d0d0;
+            font-style: italic;
         }
 
         /* Контакты */
         .contacts {
-            padding: 4rem 0;
-            background: #1e1e1e;
-        }
-
-        .contacts h2 {
-            text-align: center;
-            margin-bottom: 2rem;
-            font-size: 2rem;
-            color: white;
+            padding: 5rem 0;
+            background: #121212;
         }
 
         .contacts-content {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
             gap: 2rem;
         }
 
-        .contact-info {
-            background: #2a2a2a;
-            padding: 2rem;
-            border-radius: 8px;
+        .contact-info, .contact-form {
+            background: #1e1e1e;
+            padding: 2.2rem;
+            border-radius: 10px;
             box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
-            border: 1px solid #3a3a3a;
+            border: 1px solid #333;
         }
 
-        .contact-info h3 {
-            margin-bottom: 1rem;
+        .contact-info h3, .contact-form h3 {
+            margin-bottom: 1.2rem;
             color: white;
+            font-size: 1.4rem;
         }
 
         .contact-info p {
-            margin-bottom: 0.5rem;
+            margin-bottom: 0.7rem;
             color: #e0e0e0;
         }
 
-        /* Стиль для номеров телефонов - светлый цвет */
         .phone-link {
-            color: #ffffff !important;
+            color: #ffd700 !important;
             text-decoration: none;
             font-weight: bold;
+            font-size: 1.1rem;
+            transition: opacity 0.2s;
         }
 
         .phone-link:hover {
-            color: #ffd700;
+            opacity: 0.8;
         }
 
         .social-links {
-            margin-top: 1rem;
+            margin-top: 1.2rem;
             display: flex;
             gap: 1rem;
         }
 
         .social-links a {
-            display: inline-block;
-            width: 40px;
-            height: 40px;
-            background: #3a3a3a;
-            color: white;
-            text-align: center;
-            line-height: 40px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 44px;
+            height: 44px;
+            background: #2a2a2a;
+            color: #ffd700;
             border-radius: 50%;
             transition: all 0.3s;
             border: 1px solid #ffd700;
@@ -284,128 +787,240 @@
         .social-links a:hover {
             background: #ffd700;
             color: #121212;
-        }
-
-        .contact-form {
-            background: #2a2a2a;
-            padding: 2rem;
-            border-radius: 8px;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
-            border: 1px solid #3a3a3a;
+            transform: translateY(-3px);
         }
 
         .form-group {
-            margin-bottom: 1rem;
+            margin-bottom: 1.1rem;
         }
 
         .form-group label {
             display: block;
-            margin-bottom: 0.5rem;
+            margin-bottom: 0.4rem;
             color: #e0e0e0;
+            font-size: 0.95rem;
         }
 
         .form-group input,
         .form-group textarea {
             width: 100%;
-            padding: 0.7rem;
+            padding: 0.8rem;
             border: 1px solid #3a3a3a;
-            border-radius: 5px;
-            background: #1e1e1e;
-            color: #e0e0e0;
+            border-radius: 6px;
+            background: #141414;
+            color: #ffffff;
+            font-size: 1rem;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #ffd700;
+            box-shadow: 0 0 0 3px rgba(255, 215, 0, 0.15);
         }
 
         .form-group textarea {
-            height: 120px;
+            height: 110px;
             resize: vertical;
         }
 
-        /* FAQ и Отзывы */
-        .faq, .reviews {
-            padding: 4rem 0;
-            background: #121212;
+        .form-success {
+            display: none;
+            margin-top: 1rem;
+            padding: 1rem;
+            background: rgba(46, 204, 113, 0.15);
+            border: 1px solid #2ecc71;
+            color: #a8f0c6;
+            border-radius: 6px;
+            font-size: 0.95rem;
         }
 
-        .faq h2, .reviews h2 {
-            text-align: center;
-            margin-bottom: 2rem;
-            font-size: 2rem;
-            color: white;
+        /* Плавающий виджет связи */
+        .floating-contact {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            z-index: 999;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 10px;
         }
 
-        .faq-item, .review {
-            background: #2a2a2a;
-            padding: 1.5rem;
-            margin-bottom: 1.5rem;
-            border-radius: 8px;
-            border: 1px solid #3a3a3a;
+        .floating-menu {
+            display: none;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 5px;
         }
 
-        .faq-item h3, .review h3 {
-            color: #ffd700;
-            margin-bottom: 0.5rem;
+        .floating-menu.show {
+            display: flex;
+            animation: fadeIn 0.25s ease;
         }
 
-        .faq-item p, .review p {
-            color: #e0e0e0;
+        .floating-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: #242424;
+            color: #fff;
+            text-decoration: none;
+            padding: 0.65rem 1rem;
+            border-radius: 50px;
+            border: 1px solid #ffd700;
+            font-size: 0.9rem;
+            font-weight: 600;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+            transition: transform 0.2s, background 0.2s;
+        }
+
+        .floating-item:hover {
+            background: #ffd700;
+            color: #121212;
+            transform: translateX(-4px);
+        }
+
+        .floating-btn {
+            width: 58px;
+            height: 58px;
+            border-radius: 50%;
+            background: linear-gradient(145deg, #ffd700, #ffb300);
+            color: #121212;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 20px rgba(255, 215, 0, 0.5);
+            animation: pulseGold 2.2s infinite;
+            transition: transform 0.3s;
+        }
+
+        .floating-btn:hover {
+            transform: scale(1.08);
+        }
+
+        @keyframes pulseGold {
+            0% { box-shadow: 0 0 0 0 rgba(255, 215, 0, 0.6); }
+            70% { box-shadow: 0 0 0 15px rgba(255, 215, 0, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 215, 0, 0); }
         }
 
         /* Футер */
         footer {
-            background: #121212;
-            color: #e0e0e0;
+            background: #0d0d0d;
+            color: #999;
             text-align: center;
             padding: 2rem 0;
-            border-top: 1px solid #3a3a3a;
-        }
-
-        .footer-social a {
-            color: #ffd700;
-            text-decoration: none;
-            margin: 0 0.5rem;
-            font-weight: bold;
-        }
-
-        /* SVG иконка Instagram */
-        .instagram-icon {
-            width: 24px;
-            height: 24px;
-            fill: currentColor;
-            vertical-align: middle;
+            border-top: 1px solid #262626;
         }
 
         /* Адаптивность */
         @media (max-width: 768px) {
-            .nav-links {
-                display: none;
+            .burger {
+                display: flex;
             }
+
+            .nav-links {
+                position: fixed;
+                top: 0;
+                right: -100%;
+                width: 72%;
+                height: 100vh;
+                background: rgba(18, 18, 18, 0.98);
+                flex-direction: column;
+                justify-content: center;
+                gap: 2rem;
+                transition: right 0.35s ease;
+                border-left: 1px solid rgba(255, 215, 0, 0.25);
+            }
+
+            .nav-links.nav-active {
+                right: 0;
+            }
+
+            .nav-links li {
+                margin-left: 0;
+            }
+
+            .nav-links a {
+                font-size: 1.25rem;
+            }
+
             .hero h1 {
                 font-size: 2rem;
             }
-            .contacts-content {
+
+            .calc-grid {
                 grid-template-columns: 1fr;
+            }
+
+            header {
+                background-attachment: scroll;
             }
         }
     </style>
 </head>
 <body>
-    <!-- Хедер -->
-    <header>
+    <!-- Прогресс прокрутки -->
+    <div class="scroll-progress" id="scrollProgress"></div>
+
+    <!-- Фиксированная навигация -->
+    <div class="navbar-wrapper" id="navbar">
         <div class="container">
             <nav>
-                <div class="logo">AVM Ceiling Systems</div>
-                <ul class="nav-links">
+                <a href="#home" class="logo">AVM Ceiling Systems</a>
+                <ul class="nav-links" id="navLinks">
                     <li><a href="#home">Главная</a></li>
                     <li><a href="#services">Услуги</a></li>
+                    <li><a href="#calculator">Калькулятор</a></li>
                     <li><a href="#portfolio">Портфолио</a></li>
-                    <li><a href="#contacts">Контакты</a></li>
                     <li><a href="#faq">FAQ</a></li>
                     <li><a href="#reviews">Отзывы</a></li>
+                    <li><a href="#contacts">Контакты</a></li>
                 </ul>
+                <div class="burger" id="burger" aria-label="Меню">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
             </nav>
-            <div class="hero" id="home">
+        </div>
+    </div>
+
+    <!-- Хедер -->
+    <header id="home">
+        <div class="container">
+            <div class="hero reveal active">
+                <div class="hero-badge">Краснодар и Краснодарский край • Выезд замерщика 0 ₽</div>
                 <h1>Монтаж натяжных потолков в Краснодаре | AVM Ceiling Systems</h1>
                 <p>Мы 5 лет на рынке, предлагаем качественный монтаж с использованием премиум-материалов и гарантируем доступные цены. Доверьте нам преображение вашего пространства — быстро, профессионально и по честной цене!</p>
-                <a href="#contacts" class="btn">Заказать замер</a>
+                <div class="hero-buttons">
+                    <a href="#contacts" class="btn">Заказать бесплатный замер</a>
+                    <a href="#calculator" class="btn btn-outline">Рассчитать стоимость</a>
+                </div>
+
+                <!-- Счётчики -->
+                <div class="stats-bar">
+                    <div class="stat-item">
+                        <h3><span class="counter" data-target="5">0</span>+ лет</h3>
+                        <p>опыта безупречного монтажа</p>
+                    </div>
+                    <div class="stat-item">
+                        <h3><span class="counter" data-target="850">0</span>+</h3>
+                        <p>установленных потолков</p>
+                    </div>
+                    <div class="stat-item">
+                        <h3><span class="counter" data-target="3">0</span>–5 ч.</h3>
+                        <p>среднее время установки</p>
+                    </div>
+                    <div class="stat-item">
+                        <h3><span class="counter" data-target="10">0</span> лет</h3>
+                        <p>официальная гарантия</p>
+                    </div>
+                </div>
             </div>
         </div>
     </header>
@@ -413,32 +1028,85 @@
     <!-- Услуги -->
     <section class="services" id="services">
         <div class="container">
-            <h2>Наши услуги по монтажу натяжных потолков в Краснодаре</h2>
+            <h2 class="reveal">Наши услуги по монтажу натяжных потолков</h2>
             <div class="services-grid">
                 <!-- Глянцевые потолки -->
-                <div class="service-card">
-                    <img src="Глянец.jpg" alt="Монтаж глянцевых натяжных потолков в Краснодаре">
+                <div class="service-card reveal">
+                    <div class="service-img-wrap">
+                        <img src="Глянец.jpg" alt="Монтаж глянцевых натяжных потолков в Краснодаре">
+                    </div>
                     <div class="service-content">
-                        <h3>Глянцевые потолки</h3>
-                        <p>Создают эффект зеркальной поверхности, визуально увеличивают пространство. Идеально подходят для небольших помещений.</p>
+                        <div>
+                            <h3>Глянцевые потолки</h3>
+                            <p>Создают эффект зеркальной поверхности, визуально увеличивают пространство и добавляют света. Идеально подходят для небольших помещений.</p>
+                        </div>
+                        <a href="#calculator" class="service-link" data-calc-type="glossy">Рассчитать цену &rarr;</a>
                     </div>
                 </div>
 
                 <!-- Матовые потолки -->
-                <div class="service-card">
-                    <img src="Матовый.jpg" alt="Монтаж матовых натяжных потолков в Краснодаре">
+                <div class="service-card reveal">
+                    <div class="service-img-wrap">
+                        <img src="Матовый.jpg" alt="Монтаж матовых натяжных потолков в Краснодаре">
+                    </div>
                     <div class="service-content">
-                        <h3>Матовые потолки</h3>
-                        <p>Классический вариант, имитирующий традиционную штукатурку. Подходят для любого интерьера.</p>
+                        <div>
+                            <h3>Матовые потолки</h3>
+                            <p>Классический вариант без бликов, имитирующий идеально ровную традиционную штукатурку. Подходят для любого интерьера.</p>
+                        </div>
+                        <a href="#calculator" class="service-link" data-calc-type="matte">Рассчитать цену &rarr;</a>
                     </div>
                 </div>
 
                 <!-- Тканевые потолки -->
-                <div class="service-card">
-                    <img src="Тканевый.jpg" alt="Монтаж тканевых натяжных потолков в Краснодаре">
+                <div class="service-card reveal">
+                    <div class="service-img-wrap">
+                        <img src="Тканевый.jpg" alt="Монтаж тканевых натяжных потолков в Краснодаре">
+                    </div>
                     <div class="service-content">
-                        <h3>Тканевые потолки</h3>
-                        <p>Экологичные, дышащие, подходят для аллергиков. Идеальны для спален и детских комнат.</p>
+                        <div>
+                            <h3>Тканевые потолки</h3>
+                            <p>Экологичные, дышащие, бесшовные и подходят для аллергиков. Идеальный премиальный выбор для спален и детских комнат.</p>
+                        </div>
+                        <a href="#calculator" class="service-link" data-calc-type="fabric">Рассчитать цену &rarr;</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Интерактивный калькулятор -->
+    <section class="calculator-section" id="calculator">
+        <div class="container">
+            <h2 class="reveal">Онлайн-калькулятор стоимости</h2>
+            <div class="calc-box reveal">
+                <div class="calc-grid">
+                    <div>
+                        <div class="calc-control">
+                            <label>Тип полотна:</label>
+                            <div class="calc-types">
+                                <button type="button" class="type-btn active" data-type="matte" data-price="450">Матовый</button>
+                                <button type="button" class="type-btn" data-type="glossy" data-price="500">Глянцевый</button>
+                                <button type="button" class="type-btn" data-type="fabric" data-price="1100">Тканевый</button>
+                            </div>
+                        </div>
+
+                        <div class="calc-control">
+                            <label>Площадь помещения: <span id="areaVal">18 м²</span></label>
+                            <input type="range" id="areaRange" min="4" max="100" value="18">
+                        </div>
+
+                        <div class="calc-control" style="margin-bottom: 0;">
+                            <label>Точечные светильники: <span id="lightsVal">6 шт.</span></label>
+                            <input type="range" id="lightsRange" min="0" max="30" value="6">
+                        </div>
+                    </div>
+
+                    <div class="calc-result">
+                        <p>Ориентировочная стоимость под ключ:</p>
+                        <div class="calc-price" id="totalPrice">10 500 ₽</div>
+                        <p class="calc-note">*В расчёт включены полотно, профиль и базовый монтаж. Точная смета — после бесплатного замера.</p>
+                        <button type="button" class="btn" id="applyCalcBtn">Зафиксировать расчёт</button>
                     </div>
                 </div>
             </div>
@@ -448,40 +1116,69 @@
     <!-- Портфолио -->
     <section class="portfolio" id="portfolio">
         <div class="container">
-            <h2>Наши работы по монтажу натяжных потолков в Краснодаре</h2>
+            <h2 class="reveal">Наши работы в Краснодаре</h2>
             <div class="portfolio-grid">
-                <div class="portfolio-item"><img src="2.jpg" alt="Работа 1"></div>
-                <div class="portfolio-item"><img src="14.jpg" alt="Работа 2"></div>
-                <div class="portfolio-item"><img src="20.jpg" alt="Работа 3"></div>
-                <div class="portfolio-item"><img src="21.jpg" alt="Работа 4"></div>
-                <div class="portfolio-item"><img src="22.jpg" alt="Работа 5"></div>
-                <div class="portfolio-item"><img src="23.jpg" alt="Работа 6"></div>
-                <div class="portfolio-item"><img src="24.jpg" alt="Работа 7"></div>
-                <div class="portfolio-item"><img src="25.jpg" alt="Работа 8"></div>
-                </div>
+                <div class="portfolio-item reveal"><img src="2.jpg" alt="Работа 1"><div class="portfolio-overlay"><span>Открыть фото</span></div></div>
+                <div class="portfolio-item reveal"><img src="14.jpg" alt="Работа 2"><div class="portfolio-overlay"><span>Открыть фото</span></div></div>
+                <div class="portfolio-item reveal"><img src="20.jpg" alt="Работа 3"><div class="portfolio-overlay"><span>Открыть фото</span></div></div>
+                <div class="portfolio-item reveal"><img src="21.jpg" alt="Работа 4"><div class="portfolio-overlay"><span>Открыть фото</span></div></div>
+                <div class="portfolio-item reveal"><img src="22.jpg" alt="Работа 5"><div class="portfolio-overlay"><span>Открыть фото</span></div></div>
+                <div class="portfolio-item reveal"><img src="23.jpg" alt="Работа 6"><div class="portfolio-overlay"><span>Открыть фото</span></div></div>
+                <div class="portfolio-item reveal"><img src="24.jpg" alt="Работа 7"><div class="portfolio-overlay"><span>Открыть фото</span></div></div>
+                <div class="portfolio-item reveal"><img src="25.jpg" alt="Работа 8"><div class="portfolio-overlay"><span>Открыть фото</span></div></div>
             </div>
         </div>
     </section>
 
+    <!-- Лайтбокс для фото -->
+    <div class="lightbox" id="lightbox">
+        <button class="lightbox-close" id="lbClose" aria-label="Закрыть">&times;</button>
+        <button class="lightbox-prev" id="lbPrev" aria-label="Назад">&#10094;</button>
+        <img src="" alt="Просмотр работы" id="lbImg">
+        <button class="lightbox-next" id="lbNext" aria-label="Вперёд">&#10095;</button>
+    </div>
+
     <!-- FAQ -->
     <section class="faq" id="faq">
         <div class="container">
-            <h2>Часто задаваемые вопросы о натяжных потолках</h2>
-            <div class="faq-item">
-                <h3>Сколько стоит монтаж натяжного потолка в Краснодаре?</h3>
-                <p>Цена зависит от типа потолка (глянцевый, матовый, тканевый) и площади помещения. Мы гарантируем доступные цены и премиум-качество. Уточняйте по телефону: <a href="tel:+79181171171" class="phone-link">+7 (918) 117-11-71</a>.</p>
-            </div>
-            <div class="faq-item">
-                <h3>Сколько времени занимает установка натяжного потолка?</h3>
-                <p>Монтаж натяжного потолка в среднем занимает 3-5 часов. Точное время зависит от сложности конструкции и площади помещения.</p>
-            </div>
-            <div class="faq-item">
-                <h3>Какие потолки лучше выбрать для спальни?</h3>
-                <p>Для спальни идеально подходят тканевые потолки — они экологичные, дышащие и создают уютную атмосферу. Также популярны матовые потолки.</p>
-            </div>
-            <div class="faq-item">
-                <h3>Даёте ли вы гарантию на монтаж?</h3>
-                <p>Да, мы предоставляем гарантию на все виды натяжных потолков и выполненные работы.</p>
+            <h2 class="reveal">Часто задаваемые вопросы</h2>
+            <div class="faq-list">
+                <div class="faq-item open reveal">
+                    <div class="faq-question">
+                        <span>Сколько стоит монтаж натяжного потолка в Краснодаре?</span>
+                        <span class="faq-icon">+</span>
+                    </div>
+                    <div class="faq-answer">
+                        <p>Цена зависит от типа потолка (глянцевый, матовый, тканевый) и площади помещения. Мы гарантируем доступные цены и премиум-качество. Уточняйте по телефону: <a href="tel:+79181171171" class="phone-link">+7 (918) 117-11-71</a>.</p>
+                    </div>
+                </div>
+                <div class="faq-item reveal">
+                    <div class="faq-question">
+                        <span>Сколько времени занимает установка натяжного потолка?</span>
+                        <span class="faq-icon">+</span>
+                    </div>
+                    <div class="faq-answer">
+                        <p>Монтаж натяжного потолка в среднем занимает 3–5 часов. Точное время зависит от сложности конструкции, освещения и площади помещения.</p>
+                    </div>
+                </div>
+                <div class="faq-item reveal">
+                    <div class="faq-question">
+                        <span>Какие потолки лучше выбрать для спальни?</span>
+                        <span class="faq-icon">+</span>
+                    </div>
+                    <div class="faq-answer">
+                        <p>Для спальни идеально подходят тканевые потолки — они экологичные, дышащие и создают уютную атмосферу. Также популярны классические матовые потолки без бликов.</p>
+                    </div>
+                </div>
+                <div class="faq-item reveal">
+                    <div class="faq-question">
+                        <span>Даёте ли вы гарантию на монтаж?</span>
+                        <span class="faq-icon">+</span>
+                    </div>
+                    <div class="faq-answer">
+                        <p>Да, мы предоставляем официальную гарантию на все виды полотен и выполненные монтажные работы.</p>
+                    </div>
+                </div>
             </div>
         </div>
     </section>
@@ -489,18 +1186,23 @@
     <!-- Отзывы -->
     <section class="reviews" id="reviews">
         <div class="container">
-            <h2>Отзывы клиентов о натяжных потолках AVM Ceiling Systems</h2>
-            <div class="review">
-                <h3>Иван, Краснодар</h3>
-                <p>Заказал монтаж глянцевого потолка в спальне. Работа выполнена быстро и качественно! Мастера приехали вовремя, всё сделали аккуратно. Рекомендую AVM Ceiling Systems.</p>
-            </div>
-            <div class="review">
-                <h3>Елена, Краснодар</h3>
-                <p>Установили матовые потолки в гостиной и на кухне. Осталась очень довольна результатом. Цена адекватная, качество на высоте.</p>
-            </div>
-            <div class="review">
-                <h3>Дмитрий, Краснодар</h3>
-                <p>Выбрал тканевые потолки для детской комнаты. Материал экологичный, монтаж занял около 8 часов. Ребёнок доволен, мы тоже!</p>
+            <h2 class="reveal">Отзывы клиентов AVM Ceiling Systems</h2>
+            <div class="reviews-grid">
+                <div class="review reveal">
+                    <div class="review-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+                    <h3>Иван, Краснодар</h3>
+                    <p>«Заказал монтаж глянцевого потолка в спальне. Работа выполнена быстро и качественно! Мастера приехали вовремя, всё сделали аккуратно. Рекомендую AVM Ceiling Systems.»</p>
+                </div>
+                <div class="review reveal">
+                    <div class="review-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+                    <h3>Елена, Краснодар</h3>
+                    <p>«Установили матовые потолки в гостиной и на кухне. Осталась очень довольна результатом. Цена адекватная, качество на высоте.»</p>
+                </div>
+                <div class="review reveal">
+                    <div class="review-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+                    <h3>Дмитрий, Краснодар</h3>
+                    <p>«Выбрал тканевые потолки для детской комнаты. Материал экологичный, монтаж занял около 8 часов. Ребёнок доволен, мы тоже!»</p>
+                </div>
             </div>
         </div>
     </section>
@@ -508,70 +1210,283 @@
     <!-- Контакты -->
     <section class="contacts" id="contacts">
         <div class="container">
-            <h2>Контакты</h2>
+            <h2 class="reveal">Контакты</h2>
             <div class="contacts-content">
-                <div class="contact-info">
+                <div class="contact-info reveal">
                     <h3>Свяжитесь с нами</h3>
-                    <p><strong>Телефон:</strong></p>
-                    <p><a href="tel:+79181171171" class="phone-link" style="color: yellow !important;">+7 (918) 117-11-71</a></p>
-                    <p><a href="tel:+79181328299" class="phone-link" style="color: yellow !important;">+7 (918) 132-82-99</a></p>
-                    <p><strong>Адрес:</strong> г. Краснодар, монтаж натяжных потолков по всему Краснодару и Краснодарскому краю</p>
-                    <p><strong>Режим работы:</strong> Пн-Вс с 9:00 до 20:00</p>
-                    <p><strong>Цена:</strong> Уточняйте по номеру телефона или отправьте заявку.</p>
+                    <p><strong>Телефоны:</strong></p>
+                    <p><a href="tel:+79181171171" class="phone-link">+7 (918) 117-11-71</a></p>
+                    <p><a href="tel:+79181328299" class="phone-link">+7 (918) 132-82-99</a></p>
+                    <p style="margin-top: 1rem;"><strong>Адрес:</strong> г. Краснодар, выезд и монтаж по всему Краснодару и Краснодарскому краю</p>
+                    <p><strong>Режим работы:</strong> Пн–Вс с 9:00 до 20:00</p>
+                    <p><strong>Замер:</strong> Бесплатно по городу</p>
                     <div class="social-links">
-    <!-- Instagram -->
-    <a href="https://www.instagram.com/avmceilingsystems" target="_blank" title="Instagram" aria-label="Instagram">
-        <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor">
-            <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
-        </svg>
-    </a>
-    <!-- WhatsApp -->
-    <a href="https://wa.me/79181328299" target="_blank" title="WhatsApp" aria-label="WhatsApp">
-        <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor">
-            <path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-5.46-4.45-9.91-9.91-9.91zm0 2.09c4.33 0 7.82 3.49 7.82 7.82 0 4.33-3.49 7.82-7.82 7.82-1.44 0-2.83-.39-4.03-1.12l-.28-.17-3.11.82.83-3.04-.18-.29a7.68 7.68 0 0 1-1.17-4.03c0-4.33 3.49-7.82 7.82-7.82zm-.82 2.99h-.01c-.3 0-.6.05-.87.14-.29.1-.56.25-.8.44-.23.19-.42.41-.57.66-.33.52-.5 1.12-.49 1.73 0 .33.06.66.18.97.11.3.27.58.47.84.2.25.42.47.65.66.23.19.46.35.69.48.24.13.48.23.72.3.24.07.49.11.73.11.33 0 .66-.05.98-.16.31-.11.59-.27.85-.47.26-.2.49-.44.68-.71.19-.27.33-.57.42-.89.09-.32.14-.66.14-1.01 0-.37-.08-.73-.25-1.06-.17-.33-.42-.61-.73-.83-.31-.22-.68-.38-1.09-.46-.41-.08-.84-.08-1.24 0-.41.08-.78.24-1.1.46.02.02.04.04.06.06.18.18.31.4.39.64.08.24.12.5.12.76 0 .58-.23 1.14-.64 1.55-.41.41-.97.64-1.55.64-.58 0-1.14-.23-1.55-.64-.41-.41-.64-.97-.64-1.55 0-.58.23-1.14.64-1.55.34-.34.76-.53 1.21-.59-.05-.08-.11-.16-.18-.23-.31-.38-.72-.66-1.19-.83-.47-.17-.97-.25-1.48-.24z"/>
-        </svg>
-    </a>
-    <!-- Telegram -->
-    <a href="https://t.me/+79181328299" target="_blank" title="Telegram" aria-label="Telegram">
-        <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor">
-            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.66-.35-1.02.22-1.61.15-.15 2.71-2.48 2.76-2.69.01-.03.01-.14-.09-.2-.1-.06-.25-.04-.36-.02-.15.02-2.55 1.62-3.2 2.03-.22.14-.44.2-.64.2-.21 0-.42-.05-.62-.14-.44-.2-.96-.42-1.24-.58-.32-.18-.68-.54-.01-.87.99-.55 4.29-2.86 5.95-3.91.68-.43 2.35-1.09 2.35-.77z"/>
-        </svg>
-    </a>
-</div>
-                    <div style="margin-top: 1rem;">
-                        <a href="tel:+79181171171" class="btn">Позвонить</a>
+                        <!-- Instagram -->
+                        <a href="https://www.instagram.com/avmceilingsystems" target="_blank" title="Instagram" aria-label="Instagram">
+                            <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+                                <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
+                            </svg>
+                        </a>
+                        <!-- WhatsApp -->
+                        <a href="https://wa.me/79181328299" target="_blank" title="WhatsApp" aria-label="WhatsApp">
+                            <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+                                <path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-5.46-4.45-9.91-9.91-9.91zm0 2.09c4.33 0 7.82 3.49 7.82 7.82 0 4.33-3.49 7.82-7.82 7.82-1.44 0-2.83-.39-4.03-1.12l-.28-.17-3.11.82.83-3.04-.18-.29a7.68 7.68 0 0 1-1.17-4.03c0-4.33 3.49-7.82 7.82-7.82zm-.82 2.99h-.01c-.3 0-.6.05-.87.14-.29.1-.56.25-.8.44-.23.19-.42.41-.57.66-.33.52-.5 1.12-.49 1.73 0 .33.06.66.18.97.11.3.27.58.47.84.2.25.42.47.65.66.23.19.46.35.69.48.24.13.48.23.72.3.24.07.49.11.73.11.33 0 .66-.05.98-.16.31-.11.59-.27.85-.47.26-.2.49-.44.68-.71.19-.27.33-.57.42-.89.09-.32.14-.66.14-1.01 0-.37-.08-.73-.25-1.06-.17-.33-.42-.61-.73-.83-.31-.22-.68-.38-1.09-.46-.41-.08-.84-.08-1.24 0-.41.08-.78.24-1.1.46.02.02.04.04.06.06.18.18.31.4.39.64.08.24.12.5.12.76 0 .58-.23 1.14-.64 1.55-.41.41-.97.64-1.55.64-.58 0-1.14-.23-1.55-.64-.41-.41-.64-.97-.64-1.55 0-.58.23-1.14.64-1.55.34-.34.76-.53 1.21-.59-.05-.08-.11-.16-.18-.23-.31-.38-.72-.66-1.19-.83-.47-.17-.97-.25-1.48-.24z"/>
+                            </svg>
+                        </a>
+                        <!-- Telegram -->
+                        <a href="https://t.me/+79181328299" target="_blank" title="Telegram" aria-label="Telegram">
+                            <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+                                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.66-.35-1.02.22-1.61.15-.15 2.71-2.48 2.76-2.69.01-.03.01-.14-.09-.2-.1-.06-.25-.04-.36-.02-.15.02-2.55 1.62-3.2 2.03-.22.14-.44.2-.64.2-.21 0-.42-.05-.62-.14-.44-.2-.96-.42-1.24-.58-.32-.18-.68-.54-.01-.87.99-.55 4.29-2.86 5.95-3.91.68-.43 2.35-1.09 2.35-.77z"/>
+                            </svg>
+                        </a>
+                    </div>
+                    <div style="margin-top: 1.5rem;">
+                        <a href="tel:+79181171171" class="btn">Позвонить сейчас</a>
                     </div>
                 </div>
-                <div class="contact-form">
+
+                <div class="contact-form reveal">
                     <h3>Заказать замер</h3>
-                    <form>
+                    <form id="orderForm">
                         <div class="form-group">
                             <label for="name">Ваше имя</label>
-                            <input type="text" id="name" name="name" required placeholder="Иванов Иван">
+                            <input type="text" id="name" name="name" required placeholder="Иван">
                         </div>
                         <div class="form-group">
                             <label for="phone">Номер телефона</label>
-                            <input type="tel" id="phone" name="phone" required placeholder="+7 (XXX) XXX-XX-XX">
+                            <input type="tel" id="phone" name="phone" required placeholder="+7 (___) ___-__-__">
                         </div>
                         <div class="form-group">
-                            <label for="message">Комментарий</label>
+                            <label for="message">Комментарий или расчёт</label>
                             <textarea id="message" name="message" placeholder="Укажите удобное время для звонка или детали заказа"></textarea>
                         </div>
-                        <button type="submit" class="btn">Отправить заявку</button>
+                        <button type="submit" class="btn" style="width: 100%;">Отправить заявку</button>
+                        <div class="form-success" id="formSuccess">
+                            Спасибо! Ваша заявка принята. Мастер свяжется с вами в ближайшее время.
+                        </div>
                     </form>
                 </div>
             </div>
         </div>
     </section>
 
+    <!-- Плавающий виджет быстрой связи -->
+    <div class="floating-contact">
+        <div class="floating-menu" id="floatingMenu">
+            <a href="tel:+79181171171" class="floating-item">📞 Позвонить</a>
+            <a href="https://wa.me/79181328299" target="_blank" class="floating-item">💬 WhatsApp</a>
+            <a href="https://t.me/+79181328299" target="_blank" class="floating-item">✈️ Telegram</a>
+        </div>
+        <button class="floating-btn" id="floatingToggle" aria-label="Быстрая связь" title="Связаться с нами">
+            <svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor">
+                <path d="M20 15.5c-1.25 0-2.45-.2-3.57-.57-.35-.11-.74-.03-1.02.24l-2.2 2.2c-2.83-1.44-5.15-3.75-6.59-6.59l2.2-2.21c.28-.26.36-.65.25-1C8.7 6.45 8.5 5.25 8.5 4c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1 0 9.39 7.61 17 17 17 .55 0 1-.45 1-1v-3.5c0-.55-.45-1-1-1z"/>
+            </svg>
+        </button>
+    </div>
+
     <!-- Футер -->
     <footer>
         <div class="container">
             <p>&copy; 2026 AVM Ceiling Systems. Монтаж натяжных потолков в Краснодаре.</p>
-            <div class="footer-social">
-                </a>
-            </div>
         </div>
     </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // 1. Липкая шапка и полоса прогресса
+            const navbar = document.getElementById('navbar');
+            const scrollProgress = document.getElementById('scrollProgress');
+
+            window.addEventListener('scroll', () => {
+                if (window.scrollY > 50) {
+                    navbar.classList.add('scrolled');
+                } else {
+                    navbar.classList.remove('scrolled');
+                }
+
+                const winScroll = document.documentElement.scrollTop;
+                const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+                const scrolled = (winScroll / height) * 100;
+                scrollProgress.style.width = scrolled + '%';
+            });
+
+            // 2. Мобильное бургер-меню
+            const burger = document.getElementById('burger');
+            const navLinks = document.getElementById('navLinks');
+
+            burger.addEventListener('click', () => {
+                navLinks.classList.toggle('nav-active');
+                burger.classList.toggle('toggle');
+            });
+
+            navLinks.querySelectorAll('a').forEach(link => {
+                link.addEventListener('click', () => {
+                    navLinks.classList.remove('nav-active');
+                    burger.classList.remove('toggle');
+                });
+            });
+
+            // 3. Плавное появление элементов при скролле
+            const revealObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('active');
+                    }
+                });
+            }, { threshold: 0.12 });
+
+            document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+            // 4. Анимация счётчиков цифр в Hero
+            document.querySelectorAll('.counter').forEach(counter => {
+                const target = +counter.getAttribute('data-target');
+                const duration = 1400;
+                const stepTime = Math.max(Math.floor(duration / target), 20);
+                let current = 0;
+
+                const timer = setInterval(() => {
+                    current += Math.ceil(target / (duration / stepTime));
+                    if (current >= target) {
+                        counter.textContent = target;
+                        clearInterval(timer);
+                    } else {
+                        counter.textContent = current;
+                    }
+                }, stepTime);
+            });
+
+            // 5. Калькулятор стоимости потолка
+            let selectedPrice = 450;
+            let selectedTypeName = 'Матовый';
+            const areaRange = document.getElementById('areaRange');
+            const lightsRange = document.getElementById('lightsRange');
+            const areaVal = document.getElementById('areaVal');
+            const lightsVal = document.getElementById('lightsVal');
+            const totalPriceEl = document.getElementById('totalPrice');
+            const typeButtons = document.querySelectorAll('.type-btn');
+
+            function updateCalc() {
+                const area = +areaRange.value;
+                const lights = +lightsRange.value;
+                areaVal.textContent = area + ' м²';
+                lightsVal.textContent = lights + ' шт.';
+
+                // Расчёт: площадь * тариф + светильники * 400 руб.
+                const total = area * selectedPrice + lights * 400;
+                totalPriceEl.textContent = total.toLocaleString('ru-RU') + ' ₽';
+            }
+
+            typeButtons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    typeButtons.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    selectedPrice = +btn.getAttribute('data-price');
+                    selectedTypeName = btn.textContent;
+                    updateCalc();
+                });
+            });
+
+            // Переход из карточек услуг сразу в калькулятор с выбором нужного типа
+            document.querySelectorAll('[data-calc-type]').forEach(link => {
+                link.addEventListener('click', () => {
+                    const type = link.getAttribute('data-calc-type');
+                    const targetBtn = document.querySelector(`.type-btn[data-type="${type}"]`);
+                    if (targetBtn) targetBtn.click();
+                });
+            });
+
+            areaRange.addEventListener('input', updateCalc);
+            lightsRange.addEventListener('input', updateCalc);
+
+            // Перенос расчёта в форму заявки
+            document.getElementById('applyCalcBtn').addEventListener('click', () => {
+                const msgField = document.getElementById('message');
+                msgField.value = `Предварительный расчёт: ${selectedTypeName} потолок, площадь ${areaRange.value} м², светильников: ${lightsRange.value} шт. (ориентировочно ${totalPriceEl.textContent}).`;
+                document.getElementById('contacts').scrollIntoView({ behavior: 'smooth' });
+                document.getElementById('name').focus();
+            });
+
+            // 6. Лайтбокс для портфолио
+            const portfolioItems = document.querySelectorAll('.portfolio-item img');
+            const lightbox = document.getElementById('lightbox');
+            const lbImg = document.getElementById('lbImg');
+            let currentImgIndex = 0;
+
+            function openLightbox(index) {
+                currentImgIndex = index;
+                lbImg.src = portfolioItems[currentImgIndex].src;
+                lightbox.classList.add('open');
+            }
+
+            portfolioItems.forEach((img, idx) => {
+                img.parentElement.addEventListener('click', () => openLightbox(idx));
+            });
+
+            document.getElementById('lbClose').addEventListener('click', () => lightbox.classList.remove('open'));
+            lightbox.addEventListener('click', (e) => {
+                if (e.target === lightbox) lightbox.classList.remove('open');
+            });
+
+            document.getElementById('lbPrev').addEventListener('click', () => {
+                currentImgIndex = (currentImgIndex - 1 + portfolioItems.length) % portfolioItems.length;
+                lbImg.src = portfolioItems[currentImgIndex].src;
+            });
+
+            document.getElementById('lbNext').addEventListener('click', () => {
+                currentImgIndex = (currentImgIndex + 1) % portfolioItems.length;
+                lbImg.src = portfolioItems[currentImgIndex].src;
+            });
+
+            document.addEventListener('keydown', (e) => {
+                if (!lightbox.classList.contains('open')) return;
+                if (e.key === 'Escape') lightbox.classList.remove('open');
+                if (e.key === 'ArrowLeft') document.getElementById('lbPrev').click();
+                if (e.key === 'ArrowRight') document.getElementById('lbNext').click();
+            });
+
+            // 7. FAQ аккордеон
+            document.querySelectorAll('.faq-question').forEach(q => {
+                q.addEventListener('click', () => {
+                    const item = q.parentElement;
+                    const isOpen = item.classList.contains('open');
+                    document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('open'));
+                    if (!isOpen) item.classList.add('open');
+                });
+            });
+
+            // 8. Маска ввода телефона и обработка отправки формы
+            const phoneInput = document.getElementById('phone');
+            phoneInput.addEventListener('input', (e) => {
+                let x = e.target.value.replace(/\D/g, '').match(/(\d{0,1})(\d{0,3})(\d{0,3})(\d{0,2})(\d{0,2})/);
+                if (!x[1]) {
+                    e.target.value = '';
+                    return;
+                }
+                e.target.value = '+7' + (x[2] ? ' (' + x[2] : '') + (x[3] ? ') ' + x[3] : '') + (x[4] ? '-' + x[4] : '') + (x[5] ? '-' + x[5] : '');
+            });
+
+            const orderForm = document.getElementById('orderForm');
+            const formSuccess = document.getElementById('formSuccess');
+
+            orderForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const name = document.getElementById('name').value.trim();
+                const phone = document.getElementById('phone').value.trim();
+                const comment = document.getElementById('message').value.trim();
+
+                formSuccess.style.display = 'block';
+                formSuccess.innerHTML = `Спасибо, <strong>${name}</strong>! Заявка принята, мы перезвоним по номеру <strong>${phone}</strong>.<br>
+                <a href="https://wa.me/79181328299?text=${encodeURIComponent(`Здравствуйте! Меня зовут ${name} (${phone}). ${comment}`)}" target="_blank" style="color:#ffd700; text-decoration:underline; display:inline-block; margin-top:6px;">Дублировать заявку в WhatsApp &rarr;</a>`;
+                orderForm.reset();
+            });
+
+            // 9. Плавающий виджет связи
+            const floatingToggle = document.getElementById('floatingToggle');
+            const floatingMenu = document.getElementById('floatingMenu');
+            floatingToggle.addEventListener('click', () => {
+                floatingMenu.classList.toggle('show');
+            });
+        });
+    </script>
 </body>
 </html>
